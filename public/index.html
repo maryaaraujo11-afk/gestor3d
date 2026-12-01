@@ -4480,7 +4480,7 @@ function renderMaterialsTable(){
    a renderização dinâmica interfere nos handlers inline. */
 document.addEventListener("click", function(event){
   const button = event.target && event.target.closest
-    ? event.target.closest("#stockMaterialsTable button[data-material-id]")
+    ? event.target.closest("#stockMaterialsTable button.outline[data-material-id]")
     : null;
   if(!button) return;
   event.preventDefault();
