@@ -1,4 +1,4 @@
-const CACHE = 'gestor3d-v195';
+const CACHE = 'gestor3d-v196';
 const APP_SHELL = [
   '/',
   '/index.html',
