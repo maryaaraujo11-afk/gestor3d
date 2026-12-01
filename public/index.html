@@ -2870,6 +2870,7 @@ function syncProductionQuotesToDirectSales(){
      contact:sale.contact||"",
      product:String(q.name||"Projeto sem nome"),
      productId:q.productId||sale.productId||"",
+     quoteSnapshot:{...q},
      qty:Math.max(1,Number(q.qty)||1),
      amount:Number.isFinite(amount)?amount:0,
      discount:Math.max(0,discount),
@@ -4956,14 +4957,28 @@ function selectDirectSaleCustomer(name){if(!name)return;const input=document.get
 function populateDirectSaleProducts(selectedId=""){const el=document.getElementById("dsExistingProduct");if(!el)return;const list=[...(db.products||[])].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"pt-BR"));el.innerHTML='<option value="">— Escolher produto cadastrado —</option>'+list.map(p=>'<option value="'+String(p.id).replace(/"/g,'&quot;')+'">'+dsEscape(p.name||"Produto sem nome")+'</option>').join("");el.value=String(selectedId||"");}
 function selectDirectSaleProduct(id){if(!id)return;const p=(db.products||[]).find(x=>String(x.id)===String(id));if(!p)return;const name=document.getElementById("dsProduct");if(name)name.value=p.name||"";const qty=Math.max(1,Number(document.getElementById("dsQty")?.value)||1);const amount=document.getElementById("dsAmount");if(amount&&(!amount.value||Number(amount.value)===0))amount.value=(Number(suggested(p))||0)*qty;}
 
+function normalizeDirectSaleName(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function findDirectSaleQuote(sale){
+ if(!sale)return null;
+ const quotes=Array.isArray(db.quotes)?db.quotes:[];
+ const linked=quotes.find(q=>String(q.id)===String(sale.quoteId||""));
+ if(linked)return linked;
+ if(sale.quoteSnapshot)return sale.quoteSnapshot;
+ const name=normalizeDirectSaleName(sale.product),client=normalizeDirectSaleName(sale.client);
+ if(!name)return null;
+ const matches=quotes.filter(q=>normalizeDirectSaleName(q.name)===name&&(!client||!normalizeDirectSaleName(q.buyerName)||normalizeDirectSaleName(q.buyerName)===client));
+ return matches.length===1?matches[0]:null;
+}
 function findDirectSaleCatalogProduct(sale){
  if(!sale)return null;
  const products=db.products||[];
  const linked=products.find(p=>String(p.id)===String(sale.productId||""));
  if(linked)return linked;
- const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
- const name=normalize(sale.product);if(!name)return null;
- const matches=products.filter(p=>normalize(p.name)===name);
+ const quote=findDirectSaleQuote(sale);
+ const fromQuote=products.find(p=>String(p.id)===String(quote?.productId||""));
+ if(fromQuote)return fromQuote;
+ const name=normalizeDirectSaleName(sale.product);if(!name)return null;
+ const matches=products.filter(p=>normalizeDirectSaleName(p.name)===name);
  return matches.length===1?matches[0]:null;
 }
 function toggleDirectSaleCostDetails(id){
@@ -4974,7 +4989,7 @@ function toggleDirectSaleCostDetails(id){
  const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=v=>dsMoney(Number(v)||0),qty=Math.max(1,Number(sale.qty)||1);
  const product=findDirectSaleCatalogProduct(sale);
- const quote=(db.quotes||[]).find(q=>String(q.id)===String(sale.quoteId||""))||sale.quoteSnapshot||null;
+ const quote=findDirectSaleQuote(sale);
  let materials=0,components=0,energy=0,depreciation=0,wear=0,other=0,labor=0,materialRows='';
 
  if(product){
