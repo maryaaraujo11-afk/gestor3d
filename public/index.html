@@ -2869,6 +2869,7 @@ function syncProductionQuotesToDirectSales(){
      client:String(q.buyerName||"").trim()||"Sem cliente",
      contact:sale.contact||"",
      product:String(q.name||"Projeto sem nome"),
+     productId:q.productId||sale.productId||"",
      qty:Math.max(1,Number(q.qty)||1),
      amount:Number.isFinite(amount)?amount:0,
      discount:Math.max(0,discount),
@@ -4972,7 +4973,7 @@ function toggleDirectSaleCostDetails(id){
  const row=[...document.querySelectorAll('#dsTable tr')].find(r=>r.querySelector('[data-direct-sale-cost-id="'+String(id)+'"]'));if(!row)return;
  const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=v=>dsMoney(Number(v)||0),qty=Math.max(1,Number(sale.qty)||1);
- const product=(db.products||[]).find(p=>String(p.id)===String(sale.productId));
+ const product=findDirectSaleCatalogProduct(sale);
  let materials=0,components=0,energy=0,depreciation=0,wear=0,other=0,materialRows='';
  if(product){
   saleRecipeMaterials(product,sale).forEach(r=>{
@@ -5127,7 +5128,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '176';
+const GESTOR_APP_VERSION = '177';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
