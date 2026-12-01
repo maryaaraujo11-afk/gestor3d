@@ -4476,6 +4476,20 @@ function renderMaterialsTable(){
  table.innerHTML=rows.map(m=>`<tr><td><b>${m.name}</b>${m.color?`<div class="sub">${m.color}</div>`:""}</td><td>${categoryBadge(m.category)}</td><td>${[m.brand,m.type].filter(Boolean).join(" • ")||"—"}</td><td>${m.unit}</td><td>${money(m.unitCost)}</td><td>${m.stock}${Array.isArray(m.brandStocks)&&m.brandStocks.length>1?`<div class="sub">${m.brandStocks.map(l=>`${l.brand}: ${l.stock} ${m.unit}`).join("<br>")}</div>`:""}</td><td>${m.stock<=0?'<span class="tag warn">Sem estoque</span>':m.stock<=m.minStock?'<span class="tag warn">Baixo</span>':'<span class="tag good">Normal</span>'}</td><td><div class="row-actions"><button type="button" class="btn xs outline" data-material-id="${String(m.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" onclick="editMaterial(this.dataset.materialId)">Editar</button><button type="button" class="btn xs danger" data-material-id="${String(m.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" onclick="deleteMaterial(this.dataset.materialId)">Excluir</button></div></td></tr>`).join("")||'<tr><td colspan="8">Nenhum material encontrado.</td></tr>';
 }
 
+/* Garante o acionamento dos botões da tabela principal de Estoque mesmo quando
+   a renderização dinâmica interfere nos handlers inline. */
+document.addEventListener("click", function(event){
+  const button = event.target && event.target.closest
+    ? event.target.closest("#stockMaterialsTable button[data-material-id]")
+    : null;
+  if(!button) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const materialId = button.getAttribute("data-material-id");
+  if(typeof editMaterial === "function") editMaterial(materialId);
+}, true);
+
+
 function financeISODate(value){
  const raw=String(value||"").trim();
  if(/^\d{4}-\d{2}-\d{2}/.test(raw))return raw.slice(0,10);
@@ -5073,7 +5087,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '171';
+const GESTOR_APP_VERSION = '172';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
