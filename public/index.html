@@ -4994,6 +4994,7 @@ function renderDirectSales(){
  if(typeof syncCustomersFromSales==="function")syncCustomersFromSales();
  if(typeof syncCustomersFromDirectSales==="function")syncCustomersFromDirectSales();
  populateDirectSaleCustomers(document.getElementById("dsExistingCustomer")?.value||"");
+  if(!editingDirectSaleId&&!document.querySelector("#dsItemsWrap .ds-item-row"))addDirectSaleItemRow();
  
  const sales=directSales(), pay=directPayments();
  const c=document.getElementById("dsCount"),t=document.getElementById("dsTotal"),n=document.getElementById("dsNet"),pr=document.getElementById("dsProfit"),d=document.getElementById("dsDue");
