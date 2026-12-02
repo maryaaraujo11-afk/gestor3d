@@ -5062,6 +5062,7 @@ function renderDirectSales(){
  if(typeof syncCustomersFromDirectSales==="function")syncCustomersFromDirectSales();
  populateDirectSaleCustomers(document.getElementById("dsExistingCustomer")?.value||"");
  populateDirectSaleProducts(document.getElementById("dsExistingProduct")?.value||"");
+ if(document.getElementById("dsItems")&&!document.querySelector("#dsItems .ds-item-row")&&!editingDirectSaleId)addDirectSaleItem();
  const sales=directSales(), pay=directPayments();
  const c=document.getElementById("dsCount"),t=document.getElementById("dsTotal"),n=document.getElementById("dsNet"),pr=document.getElementById("dsProfit"),d=document.getElementById("dsDue");
  const gross=sales.filter(s=>s.status!=="Cancelado").reduce((a,s)=>a+(Number(s.amount)||0),0);
