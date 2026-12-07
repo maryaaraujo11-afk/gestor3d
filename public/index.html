@@ -2436,7 +2436,8 @@ function saleProductionProgress(s){
  return {ready,missing:Math.max(0,total-ready),total};
 }
 function salesCustomerKey(value){
- return normalizeSearchText(value||"").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();
+ // Compara apenas letras e números: ignora espaços comuns/invisíveis, pontuação, hífens e acentos.
+ return normalizeSearchText(String(value||"").replace(/[\\u200B-\\u200D\\uFEFF\\u00A0]/g," ")).replace(/[^a-z0-9]/g,"");
 }
 function salesCustomerOrderCounts(){
  const counts=new Map();
