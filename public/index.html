@@ -2438,7 +2438,7 @@ function saleProductionProgress(s){
 function salesCustomerKey(value){
  // Chave canônica: ignora acentos, pontuação, espaços e caracteres invisíveis/confundíveis.
  const lookalikes={"а":"a","А":"a","ɑ":"a","е":"e","Е":"e","ё":"e","і":"i","І":"i","ї":"i","ј":"j","Ј":"j","к":"k","К":"k","м":"m","М":"m","н":"h","Н":"h","о":"o","О":"o","р":"p","Р":"p","с":"c","С":"c","т":"t","Т":"t","у":"y","У":"y","х":"x","Х":"x","в":"b","В":"b","ѕ":"s","Ѕ":"s","ԁ":"d","ԛ":"q","Α":"a","α":"a","Β":"b","Ε":"e","Ζ":"z","Η":"h","Ι":"i","Κ":"k","Μ":"m","Ν":"n","Ο":"o","ο":"o","Ρ":"p","Τ":"t","Υ":"y","Χ":"x"};
- return Array.from(String(value||"").normalize("NFKD").toLocaleLowerCase("pt-BR")).map(ch=>lookalikes[ch]||ch).join("").replace(/[\\p{M}\\p{Cf}]/gu,"").replace(/[^a-z0-9]/g,"");
+ return Array.from(String(value||"").normalize("NFKD").toLocaleLowerCase("pt-BR")).map(ch=>lookalikes[ch]||ch).join("").replace(/[\p{M}\p{Cf}]/gu,"").replace(/[^a-z0-9]/g,"");
 }
 function salesCustomerOrderCounts(){
  const counts=new Map();
