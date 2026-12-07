@@ -2458,7 +2458,8 @@ function salesCustomerNamesMatch(a,b){
  if(x===y)return true;
  if(Math.min(x.length,y.length)<12)return false;
  const similarity=1-salesCustomerEditDistance(x,y)/Math.max(x.length,y.length);
- const xt=new Set(x.match(/[a-z0-9]+/g)||[]),yt=new Set(y.match(/[a-z0-9]+/g)||[]);
+ const tokenText=v=>String(v||"").normalize("NFKD").toLocaleLowerCase("pt-BR").replace(/[\\p{M}\\p{Cf}]/gu,"").replace(/[^a-z0-9]+/g," ").trim();
+ const xt=new Set(tokenText(a).split(/\\s+/).filter(Boolean)),yt=new Set(tokenText(b).split(/\\s+/).filter(Boolean));
  const common=[...xt].filter(t=>yt.has(t)).length;
  const overlap=(2*common)/Math.max(1,xt.size+yt.size);
  return similarity>=0.92&&overlap>=0.8;
