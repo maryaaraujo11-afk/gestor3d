@@ -470,7 +470,7 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
 </div>
 
 <div class="cards dashboard-cards dashboard-summary-cards">
-<div class="card"><div class="dash-card-icon">◷</div><div><div class="label">Vendas de hoje</div><div class="value" id="dashDailyRevenue">R$ 0,00</div><div class="card-foot" id="dashDailyFoot">Hoje</div></div></div>
+<div class="card"><div class="dash-card-icon">◷</div><div><div class="label">Vendas de hoje</div><div class="value" id="dashDailyRevenue">R$ 0,00</div><div class="card-foot" id="dashDailyFoot">Hoje</div><small id="dashDailyProfit" style="display:block;margin-top:5px;font-size:11px;font-weight:750;color:#16834a">Lucro hoje: R$ 0,00</small></div></div>
 <div class="card"><div class="dash-card-icon">⌁</div><div><div class="label" id="dashRevenueLabel">Total de vendas</div><div class="value" id="dashRevenue">R$ 0,00</div><div class="card-foot" id="dashRevenueFoot">Todos os períodos</div><small class="dashboard-kpi-comparison" id="compareRevenueChange" hidden></small></div></div>
 <div class="card"><div class="dash-card-icon">▥</div><div><div class="label">Vendas líquidas</div><div class="value" id="dashNetRevenue">R$ 0,00</div><div class="card-foot" id="dashNetFoot">Após taxas e descontos</div><small class="dashboard-kpi-comparison" id="compareNetChange" hidden></small></div></div>
 <div class="card"><div class="dash-card-icon">◎</div><div><div class="label">Lucro estimado</div><div class="value good" id="dashProfit">R$ 0,00</div><div class="card-foot" id="dashProfitFoot">Após custos operacionais e taxas; sem descontar seu próprio trabalho</div><small class="dashboard-kpi-comparison" id="compareProfitChange" hidden></small></div></div>
@@ -4037,13 +4037,15 @@ function renderDashboardSummary(period){
  const costs=sales.reduce((a,s)=>a+saleCostForProfit(s),0);
  const fees=sales.reduce((a,s)=>a+(Number(s.fee)||0),0);
  const today=todayISO();
- const dailySales=[...(db.sales||[]),...(db.directSales||[]).map(s=>({...s,dateISO:String(s.dateISO||s.createdAt||"").slice(0,10),grossValue:Number(s.amount)||0,value:Number(s.amount)||0}))].filter(s=>!["Cancelado","Cancelada","Pendente"].includes(String(s.status||"").trim())&&String(s.dateISO||"")===today);
+ const dailySales=dashboardSales("total").filter(s=>String(s.dateISO||"").slice(0,10)===today);
  const dailyRevenue=dailySales.reduce((a,s)=>a+(Number(s.grossValue??s.value)||0),0);
+ const dailyProfit=dailySales.reduce((a,s)=>{const gross=Number(s.grossValue??s.value)||0;const fee=Number(s.fee)||0;const netValue=Number(s.netValue);const net=Number.isFinite(netValue)&&netValue>0?netValue:Math.max(0,gross-fee);return a+net-saleCostForProfit(s);},0);
  const label=p==="total"?"Todos os períodos":mapMonthLabel(p);
  const dailyLabel=new Date().toLocaleDateString("pt-BR");
- const dr=document.getElementById("dashRevenue"),dd=document.getElementById("dashDailyRevenue"),dn=document.getElementById("dashNetRevenue"),dp=document.getElementById("dashProfit"),do_=document.getElementById("dashOrders");
+ const dr=document.getElementById("dashRevenue"),dd=document.getElementById("dashDailyRevenue"),ddp=document.getElementById("dashDailyProfit"),dn=document.getElementById("dashNetRevenue"),dp=document.getElementById("dashProfit"),do_=document.getElementById("dashOrders");
  if(dr)dr.textContent=money(revenue);
  if(dd)dd.textContent=money(dailyRevenue);
+ if(ddp)ddp.textContent="Lucro hoje: "+money(dailyProfit);
  if(dn)dn.textContent=money(net);
  if(dp)dp.textContent=money(net-costs);
  if(do_)do_.textContent=sales.length;
