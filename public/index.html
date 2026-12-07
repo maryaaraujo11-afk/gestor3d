@@ -477,6 +477,14 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
 <div class="card"><div class="dash-card-icon">▢</div><div><div class="label">Pedidos</div><div class="value" id="dashOrders">0</div><div class="card-foot" id="dashOrdersFoot">Pedidos registrados</div><small class="dashboard-kpi-comparison" id="compareOrdersChange" hidden></small></div></div>
 </div>
 
+<div class="panel" id="dashboardFrequentCustomers" style="margin:0 0 18px;padding:14px 18px;max-width:520px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px">
+    <div><h2 style="font-size:15px;margin:0">Clientes que mais compram</h2><div class="sub">Ranking de compras • todos os períodos</div></div>
+    <span class="tag">★ Frequentes</span>
+  </div>
+  <div id="dashboardFrequentCustomersList" style="display:grid;gap:7px"><div class="sub">Carregando clientes...</div></div>
+</div>
+
 <div class="panel" id="dailySalesPanel" style="margin-bottom:18px">
   <div class="top" style="margin-bottom:8px;align-items:flex-start">
     <div><h2>Vendas diárias</h2><div class="sub" id="dailySalesSubtitle">Valor bruto vendido por dia</div></div>
@@ -3948,6 +3956,22 @@ function renderDailySalesChart(period){
   </div>`;
  }).join("");
 }
+function renderDashboardFrequentCustomers(){
+ const box=document.getElementById("dashboardFrequentCustomersList");if(!box)return;
+ const orders=[...(db.sales||[]).map(s=>({name:s.customerName||s.customer||"",status:s.status})),...(db.directSales||[]).map(s=>({name:s.client||s.customerName||"",status:s.status}))]
+  .filter(o=>o.name&& !["Cancelado","Cancelada"].includes(String(o.status||"").trim()));
+ const groups=[];
+ orders.forEach(order=>{
+  const name=String(order.name).trim();
+  let group=groups.find(g=>typeof salesCustomerNamesMatch==="function"?salesCustomerNamesMatch(g.name,name):salesCustomerKey(g.name)===salesCustomerKey(name));
+  if(group)group.count++;
+  else groups.push({name,count:1});
+ });
+ groups.sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"pt-BR"));
+ const top=groups.filter(g=>g.count>1).slice(0,5);
+ if(!top.length){box.innerHTML="<div class=\\"sub\\">Ainda não há clientes com compras recorrentes.</div>";return;}
+ box.innerHTML=top.map((g,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;${i<top.length-1?"border-bottom:1px solid #f0e6e0":""}"><span style="font-size:13px;font-weight:650;color:#493a32;overflow-wrap:anywhere">${kitSafeText(g.name)}</span><span style="flex:none;border-radius:20px;background:#16a34a;color:#fff;padding:4px 9px;font-size:11px;font-weight:800">${g.count} compras</span></div>`).join("");
+}
 function renderDashboardPriorityOrders(){
  const table=document.getElementById("dashboardPriorityTable");if(!table)return;
  const today=typeof todayISO==="function"?todayISO():new Date().toISOString().slice(0,10);
@@ -5070,6 +5094,7 @@ function render(){
  db.materials=db.materials||[]; db.movements=db.movements||[]; db.quotes=db.quotes||[]; db.purchases=db.purchases||[]; db.expenses=db.expenses||[]; db.marketingAds=Array.isArray(db.marketingAds)?db.marketingAds:[]; db.sales=db.sales||[]; db.products=db.products||[]; db.customers=db.customers||[]; db.directSales=Array.isArray(db.directSales)?db.directSales:[]; db.directPayments=Array.isArray(db.directPayments)?db.directPayments:[];
  const dashboardPeriod=populateDashboardPeriods(currentReportMonth());
  renderDashboardSummary(dashboardPeriod);
+ renderDashboardFrequentCustomers();
  renderDashboardPriorityOrders();
  renderStateMap("total");
  renderProductsRanking(document.getElementById("stateMapPeriod")?.value||"total");
