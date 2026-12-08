@@ -3926,10 +3926,10 @@ function renderDailySalesChart(period){
   const sale=directById.get(String(payment.saleId));
   const amount=Number(payment.amount)||0;
   const dateISO=String(payment.date||"").slice(0,10);
-  if(!sale||sale.status==="Cancelado"||amount<=0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateISO))return [];
+  if(!sale||sale.status==="Cancelado"||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(dateISO))return [];
   return [{...sale,dateISO,grossValue:amount,value:amount,qty:Number(sale.qty)||1}];
  });
- const eligible=[...regularSales,...receivedDirect].filter(s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(s.dateISO||"")));
+ const eligible=[...regularSales,...receivedDirect].filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s.dateISO||"")));
  let values=[],subtitle="",comparisonValues=null,comparisonTotal=0;
  if(p==="total"){
   const grouped={};
@@ -3937,7 +3937,7 @@ function renderDailySalesChart(period){
   values=Object.values(grouped).sort((a,b)=>a.date.localeCompare(b.date));
   subtitle="Valor bruto vendido por mês • Total geral";
  }else{
-  const monthKey=/^\\d{4}-\\d{2}$/.test(p)?p:todayISO().slice(0,7);
+  const monthKey=/^\d{4}-\d{2}$/.test(p)?p:todayISO().slice(0,7);
   const [year,month]=monthKey.split("-").map(Number),days=new Date(year,month,0).getDate();
   const previousDate=new Date(year,month-2,1);
   const previousKey=previousDate.getFullYear()+"-"+String(previousDate.getMonth()+1).padStart(2,"0");
