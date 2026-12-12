@@ -1788,7 +1788,7 @@ function addProduct(){
  document.getElementById("productForm").classList.add("hidden");
  document.getElementById("productFormTitle").textContent="Novo produto";
  document.getElementById("productSaveBtn").textContent="Salvar produto";
- ["pName","pSku","pFilamentCost","pPrintHours","pPack","pOther","pStock","pMachineWatts","pMachineKwh","pMachineValue","pMachineLife","pMachineWear","pShopeeSku","pShopeeName","pShopeePrice","pShopeeItemId","pShopeeModelId"].forEach(x=>{const e=document.getElementById(x);if(e)e.value="";});
+ ["pName","pSku","pFilamentCost","pPrintHours","pPack","pStock","pMachineWatts","pMachineKwh","pMachineValue","pMachineLife","pMachineWear","pShopeeSku","pShopeeName","pShopeePrice","pShopeeItemId","pShopeeModelId"].forEach(x=>{const e=document.getElementById(x);if(e)e.value="";});
  const basis=document.getElementById("pBasis"); if(basis)basis.value="unit"; const bq=document.getElementById("pBatchQty"); if(bq)bq.value=1; updateProductBasisUI();
  document.getElementById("materialsList").innerHTML=""; addMaterialRow();
  const variantsList=document.getElementById("productVariantsList"); if(variantsList)variantsList.innerHTML="";
@@ -2402,7 +2402,6 @@ function toggleSaleCostDetails(id){
   const components=Array.isArray(product.components)?product.components.reduce((sum,c)=>sum+(Number(c.qty)||0)*(Number(c.unitCost)||0)*qty,0):0;
   const hours=salePrintHours(product,saleItem)*qty;
   const machine=machineUnitCost({...product,printHours:hours});
-  const other=0;
   materialsTotal+=itemMaterials;componentsTotal+=components;energyTotal+=machine.energy;depreciationTotal+=machine.depreciation;wearTotal+=machine.wear;
   const label=(items.length>1?'Item '+(index+1)+' — ':'')+(product.name||item.product||sale.product||'Produto');
   productHtml+='<div class="sale-cost-product"><b>'+esc(label)+' (Qtd.: '+qty+')</b>'+(materialRows?'<div class="sale-cost-scroll"><table class="sale-cost-table"><thead><tr><th>Material</th><th>Consumo</th><th>Custo unitário</th><th>Total</th></tr></thead><tbody>'+materialRows+'</tbody></table></div>':'<p class="sub">Nenhum material detalhado na ficha técnica.</p>')+'<div class="sale-cost-subtotals"><span>Materiais: <b>'+fmt(itemMaterials)+'</b></span><span>Componentes: <b>'+fmt(components)+'</b></span><span>Energia: <b>'+fmt(machine.energy)+'</b></span><span>Depreciação: <b>'+fmt(machine.depreciation)+'</b></span><span>Desgaste: <b>'+fmt(machine.wear)+'</b></span></div></div>';
