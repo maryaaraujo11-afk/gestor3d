@@ -627,6 +627,73 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
  #directSales .ds-item-row .field:nth-child(3){grid-column:1}
  #directSales .ds-item-row>button{grid-column:2;grid-row:2}
 }
+</style><style id="sales-workspace-compact-style">
+/* Vendas & Pedidos — layout compacto de gestão */
+#sales.sales-page{padding:20px 24px 36px!important;background:#f5f1ed!important}
+#sales>.top{margin-bottom:13px!important;align-items:center}
+#sales .top h1{font-size:25px!important;letter-spacing:-.45px!important;margin:0 0 3px!important}
+#sales>.top .sub{font-size:12px}
+#sales .sales-kpis{gap:10px!important;margin-bottom:13px!important}
+#sales .sales-kpis .card{min-height:74px!important;padding:11px 14px 10px 17px!important;border:1px solid #e8dfd8!important;border-radius:11px!important;box-shadow:0 2px 8px rgba(55,38,27,.035)!important;background:#fff!important}
+#sales .sales-kpis .label{font-size:10px!important;letter-spacing:.25px!important}
+#sales .sales-kpis .value{font-size:23px!important;margin-top:6px!important}
+#sales .panel{padding:15px 17px!important;margin-bottom:12px!important;border:1px solid #e8dfd8!important;border-radius:11px!important;box-shadow:0 2px 9px rgba(55,38,27,.03)!important}
+#sales .sales-form-panel{background:#fff!important}
+#sales .sales-panel-heading{margin:0 0 12px!important;padding:0 0 10px!important;border-bottom:1px solid #eee7e1!important}
+#sales .sales-panel-heading h2{font-size:15px!important;margin:3px 0 0!important}
+#sales .sales-panel-heading p{font-size:11px!important;margin:3px 0 0!important}
+#sales .sales-eyebrow{font-size:9px!important;letter-spacing:1px!important}
+#sales .sales-form-panel>.formgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 12px!important}
+#sales .sales-form-panel .field{min-width:0}
+#sales .sales-form-panel .field label{display:block;font-size:10px!important;font-weight:700!important;color:#75675e!important;margin:0 0 4px!important}
+#sales .sales-form-panel .field input,#sales .sales-form-panel .field select{width:100%;min-height:34px!important;height:34px;padding:7px 10px!important;border:1px solid #ded5ce!important;border-radius:7px!important;background:#fff!important;font-size:11px!important;color:#382f29!important}
+#sales .sales-form-panel .field input:focus,#sales .sales-form-panel .field select:focus{outline:none;border-color:#a9826b!important;box-shadow:0 0 0 2px rgba(149,107,85,.10)!important}
+#sales .sales-form-panel>.formgrid>.field:nth-child(7){grid-column:1/-1!important;padding:10px 11px!important;margin:1px 0!important;border:1px solid #e8dfd8!important;border-radius:9px!important;background:#faf8f6!important}
+#sales .sales-form-panel>.formgrid>.field:nth-child(7)>label{font-size:11px!important;color:#4c3b31!important;margin-bottom:5px!important}
+#sales #saleItemsList{margin:6px 0 7px!important}
+#sales .sale-item-row.panel{margin:5px 0!important;padding:8px 9px!important;border:1px solid #e7ded7!important;border-radius:7px!important;background:#fff!important;box-shadow:none!important}
+#sales .sale-item-row .formgrid{display:grid!important;grid-template-columns:minmax(230px,2.3fr) minmax(110px,.9fr) minmax(110px,.9fr) minmax(90px,.7fr) auto!important;align-items:end!important;gap:8px!important}
+#sales .sale-item-row label{font-size:9px!important;margin:0 0 3px!important}
+#sales .sale-item-row select,#sales .sale-item-row input{width:100%;min-height:32px!important;height:32px;padding:6px 8px!important;border:1px solid #ded5ce!important;border-radius:6px!important;font-size:10px!important}
+#sales .sale-item-row .remove-material{min-height:31px;padding:6px 10px!important;border-radius:6px!important;font-size:10px!important}
+#sales .sale-item-cost{font-size:10px!important;margin-top:4px!important}
+#sales .sales-form-panel>.formgrid>.field:nth-child(7)>.btn{min-height:30px!important;padding:6px 11px!important;border-radius:6px!important;font-size:10px!important}
+#sales .sales-form-panel>.formgrid>.field:nth-child(7)>.sub{font-size:10px!important;margin-top:4px!important}
+#sales .sales-form-panel>.formgrid>.field:nth-child(8) .sub,#sales .sales-form-panel>.formgrid>.field:nth-child(10) .sub{font-size:9px!important;line-height:1.35;margin-top:4px}
+#sales .sales-form-panel>.formgrid>.field:nth-child(14){grid-column:1/-1!important}
+#sales .sales-form-panel>.formgrid>.field:nth-child(15){grid-column:1/-1!important}
+#sales .sales-form-panel>#saleSubmitBtn{min-height:35px!important;padding:8px 16px!important;border-radius:7px!important;font-size:11px!important;margin-top:11px}
+#sales .sales-form-panel>#saleCancelEditBtn{min-height:35px!important;padding:8px 14px!important;font-size:11px!important}
+#sales .sales-toolbar{padding:12px 14px!important;background:#faf8f6!important}
+#sales .sales-toolbar .top{gap:12px!important;align-items:center!important}
+#sales .sales-toolbar h2{font-size:13px!important}
+#sales .sales-toolbar .sub{font-size:10px!important}
+#sales .sales-toolbar .search-box{min-width:220px!important;max-width:360px}
+#sales .sales-toolbar input,#sales .sales-toolbar select{height:34px!important;min-height:34px!important;padding:6px 9px!important;font-size:11px!important;border-radius:7px!important}
+#sales .sales-orders-panel{padding:13px 0 0!important;overflow:hidden}
+#sales .sales-orders-panel>.top{padding:0 16px 9px!important;margin-bottom:8px!important;border-bottom:1px solid #eee7e1}
+#sales .sales-orders-panel h2{font-size:14px!important}
+#sales .sales-orders-panel .sub{font-size:10px!important}
+#sales .sales-orders-panel table{min-width:1300px!important;font-size:10px!important}
+#sales .sales-orders-panel thead th{padding:9px 8px!important;font-size:9px!important;letter-spacing:.2px}
+#sales .sales-orders-panel tbody td{padding:8px!important;font-size:10px!important;line-height:1.35}
+#sales .sales-orders-panel tbody tr:hover{background:#fcfaf8}
+@media(max-width:900px){
+ #sales.sales-page{padding:16px!important}
+ #sales .sales-form-panel>.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #sales .sales-form-panel>.formgrid>.field:nth-child(7),#sales .sales-form-panel>.formgrid>.field:nth-child(14),#sales .sales-form-panel>.formgrid>.field:nth-child(15){grid-column:1/-1!important}
+ #sales .sale-item-row .formgrid{grid-template-columns:minmax(160px,2fr) minmax(90px,1fr) minmax(90px,1fr) 75px auto!important}
+}
+@media(max-width:600px){
+ #sales .sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #sales .sales-form-panel>.formgrid{grid-template-columns:1fr!important}
+ #sales .sales-form-panel>.formgrid>.field{grid-column:1/-1!important}
+ #sales .sale-item-row .formgrid{grid-template-columns:1fr 1fr!important}
+ #sales .sale-item-row .formgrid>div:first-child{grid-column:1/-1}
+ #sales .sale-item-row .formgrid>div:nth-child(2),#sales .sale-item-row .formgrid>div:nth-child(3){grid-column:span 1}
+ #sales .sales-toolbar>.top{align-items:stretch!important;flex-direction:column}
+ #sales .sales-toolbar .search-box{min-width:100%!important}
+}
 </style></head>
 <body>
 <div class="app">
