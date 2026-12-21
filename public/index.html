@@ -5520,7 +5520,8 @@ function renderDirectSales(){
  // Sincroniza e preenche os dois seletores depois da importação dos orçamentos.
  if(typeof syncCustomersFromSales==="function")syncCustomersFromSales();
  if(typeof syncCustomersFromDirectSales==="function")syncCustomersFromDirectSales();
- populateDirectSaleCustomers(document.getElementById("dsExistingCustomer")?.value||"");\n populateDirectSaleShippingPackaging(document.getElementById("dsShippingPackaging")?.value||"");
+ populateDirectSaleCustomers(document.getElementById("dsExistingCustomer")?.value||"");
+ populateDirectSaleShippingPackaging(document.getElementById("dsShippingPackaging")?.value||"");
   if(!editingDirectSaleId&&!document.querySelector("#dsItemsWrap .ds-item-row"))addDirectSaleItemRow();
  
  const sales=directSales(), pay=directPayments();
