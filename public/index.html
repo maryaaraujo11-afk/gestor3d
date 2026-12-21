@@ -514,7 +514,63 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
  #directSales .formgrid>.field:nth-child(6),#directSales .formgrid>.field:nth-child(7),#directSales .formgrid>.field:nth-child(8){grid-column:1}
 }
 </style>
-</head>
+<style id="direct-sales-layout-final">
+/* Estrutura visual explícita do formulário de vendas diretas */
+#directSales .formgrid>.field:nth-child(2){
+ display:flex!important;flex-wrap:wrap!important;align-items:end!important;gap:6px 8px!important;
+}
+#directSales .formgrid>.field:nth-child(2)>label{flex:0 0 100%!important;width:100%!important}
+#directSales .formgrid>.field:nth-child(2)>input,
+#directSales .formgrid>.field:nth-child(2)>select{
+ flex:1 1 42%!important;width:calc(50% - 4px)!important;min-width:0!important;margin:0!important;
+}
+#directSales .formgrid>.field:nth-child(5){
+ display:grid!important;grid-template-columns:minmax(0,1fr) 245px!important;
+ gap:8px 14px!important;align-items:end!important;
+}
+#directSales .formgrid>.field:nth-child(5)>.top{
+ grid-column:1/-1!important;display:flex!important;justify-content:space-between!important;
+ align-items:center!important;margin:0!important;padding:0 0 8px!important;
+ border-bottom:1px solid #eee8e3!important;
+}
+#directSales .formgrid>.field:nth-child(5)>#dsItemsWrap{grid-column:1/-1!important;min-width:0!important}
+#directSales .formgrid>.field:nth-child(5)>.field{
+ grid-column:2!important;justify-self:stretch!important;width:100%!important;
+ max-width:none!important;margin:0!important;
+}
+#directSales .formgrid>.field:nth-child(6){grid-column:1!important}
+#directSales .formgrid>.field:nth-child(7){grid-column:2!important}
+#directSales .formgrid>.field:nth-child(8){grid-column:3/5!important}
+#directSales>.panel:first-of-type>.actions{
+ display:flex!important;justify-content:flex-end!important;
+ border-top:1px solid #eee8e3!important;padding-top:12px!important;
+}
+#directSales .table-wrap{border:1px solid #eee8e3!important;border-radius:9px!important}
+#directSales table{min-width:1080px!important}
+#directSales td:last-child{white-space:normal!important;min-width:300px!important}
+#directSales td:last-child .btn{margin:2px!important}
+@media(max-width:1150px){
+ #directSales .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #directSales .formgrid>.field:nth-child(5){grid-column:1/-1!important}
+ #directSales .formgrid>.field:nth-child(6){grid-column:1!important}
+ #directSales .formgrid>.field:nth-child(7){grid-column:2!important}
+ #directSales .formgrid>.field:nth-child(8){grid-column:1/-1!important}
+}
+@media(max-width:680px){
+ #directSales .formgrid{grid-template-columns:1fr!important}
+ #directSales .formgrid>.field:nth-child(2){display:grid!important;grid-template-columns:1fr!important}
+ #directSales .formgrid>.field:nth-child(2)>label,
+ #directSales .formgrid>.field:nth-child(2)>input,
+ #directSales .formgrid>.field:nth-child(2)>select{grid-column:1!important;width:100%!important}
+ #directSales .formgrid>.field:nth-child(5){grid-template-columns:1fr!important}
+ #directSales .formgrid>.field:nth-child(5)>.top,
+ #directSales .formgrid>.field:nth-child(5)>#dsItemsWrap,
+ #directSales .formgrid>.field:nth-child(5)>.field{grid-column:1!important;width:100%!important}
+ #directSales .formgrid>.field:nth-child(6),
+ #directSales .formgrid>.field:nth-child(7),
+ #directSales .formgrid>.field:nth-child(8){grid-column:1!important}
+}
+</style></head>
 <body>
 <div class="app">
 <aside class="side">
