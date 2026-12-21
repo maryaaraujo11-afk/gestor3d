@@ -5168,7 +5168,7 @@ function openDirectSaleCharge(id){
  const pixKey=String(db.settings?.billingPixKey||"").trim(),pixName=String(db.settings?.billingPixName||"").trim();
  const amount=dsBalance(sale),due=sale.deadline?String(sale.deadline).split("-").reverse().join("/"):"";
  const customer=String(sale.client||"cliente").trim(),product=String(sale.product||"pedido").trim();
- const lines=["Olá, "+customer+"! 🥰","","Sua compra do "+product+" ficou no valor de *"+dsMoney(amount)+"*.","","Segue nossa chave PIX para realizar o pagamento:","","🔑 *Chave PIX:* "+(pixKey||"[Cadastre sua chave PIX em Configurações]"),pixName?"*Favorecido:* "+pixName:"","","Após o pagamento, por favor, envie o comprovante por aqui. ❤️","","Agradecemos pela preferência! 🙏✨"];
+ const lines=["Olá, "+customer+"! 🥰","","Sua compra de "+product+" ficou no valor de *"+dsMoney(amount)+"*.","","Segue nossa chave PIX para realizar o pagamento:","","🔑 *Chave PIX:* "+(pixKey||"[Cadastre sua chave PIX em Configurações]"),pixName?"*Favorecido:* "+pixName:"","","Após o pagamento, por favor, envie o comprovante por aqui. ❤️","","Agradecemos pela preferência! 🙏✨"];
  document.getElementById("dsChargeCustomer").textContent=customer+" • Saldo pendente: "+dsMoney(amount);
  document.getElementById("dsChargeMessage").value=lines.join("\n");
  document.getElementById("dsChargePixKey").value=pixKey||"Cadastre sua chave Pix em Configurações";
