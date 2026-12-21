@@ -2686,50 +2686,47 @@ function setProductionStatus(key,status){
  save();
 }
 function toggleSaleCostDetails(id){
- const detailId='sale-cost-detail-'+String(id);
- const current=document.getElementById(detailId);
- if(current){current.remove();return;}
- const sale=(db.sales||[]).find(item=>String(item.id)===String(id));
- if(!sale)return;
- const rows=Array.from(document.querySelectorAll('#salesTable tr'));
- const mainRow=rows.find(row=>{const button=row.querySelector('button[onclick*="toggleSaleCostDetails"]');return button&&button.getAttribute('onclick')==="toggleSaleCostDetails('"+String(id)+"')";});
+ const detailId="sale-cost-detail-"+String(id),current=document.getElementById(detailId);if(current){current.remove();return;}
+ const sale=(db.sales||[]).find(item=>String(item.id)===String(id));if(!sale)return;
+ const rows=Array.from(document.querySelectorAll("#salesTable tr"));
+ const mainRow=rows.find(row=>{const button=row.querySelector('button[onclick*="toggleSaleCostDetails"]');return button&&button.getAttribute("onclick")==="toggleSaleCostDetails('"+String(id)+"')";});
  if(!mainRow)return;
- const esc=value=>String(value==null?'':value).replace(/[&<>\"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[char]));
+ const esc=value=>String(value??"").replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));
  const fmt=value=>money(Number(value)||0);
- const items=Array.isArray(sale.items)&&sale.items.length?sale.items:[{productId:sale.productId,variantId:sale.variantId,colorId:sale.colorId,qty:sale.qty,product:sale.product}];
- let materialsTotal=0,componentsTotal=0,energyTotal=0,depreciationTotal=0,wearTotal=0,otherTotal=0;
- let productHtml='';
- items.forEach((item,index)=>{
+ const line=(label,value)=>'<div class="sale-cost-line"><span>'+label+'</span><b>'+fmt(value)+'</b></div>';
+ const items=Array.isArray(sale.items)&&sale.items.length?sale.items:[{productId:sale.productId,variantId:sale.variantId,colorId:sale.colorId,qty:sale.qty||1,product:sale.product}];
+ let materialsTotal=0,componentsTotal=0,energyTotal=0,depreciationTotal=0,wearTotal=0;
+ const productHtml=items.map((item,index)=>{
   const product=(db.products||[]).find(p=>String(p.id)===String(item.productId));
-  const qty=Math.max(0,Number(item.qty)||0);
-  if(!product){productHtml+='<div class="sale-cost-product"><b>'+esc(item.product||sale.product||'Produto')+'</b><p class="sub">Produto não localizado no cadastro; custos detalhados indisponíveis.</p></div>';return;}
-  const saleItem={...sale,...item,variantId:item.variantId||sale.variantId||'',colorId:item.colorId||sale.colorId||''};
+  const qty=Math.max(1,Number(item.qty)||1);
+  const label=(items.length>1?"Item "+(index+1)+" — ":"")+(product?.name||item.product||sale.product||"Produto");
+  if(!product)return '<div class="sale-cost-product"><b>'+esc(label)+' (Qtd.: '+qty+')</b><p class="sale-cost-note">Produto não localizado no cadastro. Não há ficha técnica disponível para detalhar os custos.</p></div>';
+  const saleItem={...sale,...item,variantId:item.variantId||sale.variantId||"",colorId:item.colorId||sale.colorId||""};
   const recipes=saleRecipeMaterials(product,saleItem);
-  let itemMaterials=0,materialRows='';
-  recipes.forEach(recipe=>{
-   const used=materialConsumptionForSale(product,recipe,qty);
-   const unitCost=recipeMaterialUnitCost(recipe);
-   const lineCost=used*unitCost;
-   itemMaterials+=lineCost;
+  const materialRows=recipes.map(recipe=>{
+   const used=materialConsumptionForSale(product,recipe,qty),unitCost=recipeMaterialUnitCost(recipe),value=used*unitCost;
    const linked=(db.materials||[]).find(m=>String(m.id)===String(recipe.materialId));
-   materialRows+='<tr><td>'+esc(linked?.name||recipe.name||'Material')+'</td><td>'+used.toLocaleString('pt-BR',{maximumFractionDigits:4})+' '+esc(linked?.unit||recipe.unit||'un.')+'</td><td>'+fmt(unitCost)+'</td><td><b>'+fmt(lineCost)+'</b></td></tr>';
+   return {name:linked?.name||recipe.name||"Material",unit:linked?.unit||recipe.unit||"un.",used,unitCost,value};
   });
-  if(itemMaterials===0)itemMaterials=Math.max(0,materialCost(product)*qty);
-  const components=Array.isArray(product.components)?product.components.reduce((sum,c)=>sum+(Number(c.qty)||0)*(Number(c.unitCost)||0)*qty,0):0;
+  let materials=materialRows.reduce((sum,row)=>sum+row.value,0);
+  if(materials===0)materials=Math.max(0,materialCost(product)*qty);
+  const components=(Array.isArray(product.components)?product.components:[]).map(component=>({name:component.name||component.componentName||"Componente",unit:component.unit||"un.",used:Math.max(0,Number(component.qty)||0)*qty,value:Math.max(0,Number(component.qty)||0)*Math.max(0,Number(component.unitCost)||0)*qty}));
+  const componentValue=components.reduce((sum,row)=>sum+row.value,0);
   const hours=salePrintHours(product,saleItem)*qty;
   const machine=machineUnitCost({...product,printHours:hours});
-  materialsTotal+=itemMaterials;componentsTotal+=components;energyTotal+=machine.energy;depreciationTotal+=machine.depreciation;wearTotal+=machine.wear;
-  const label=(items.length>1?'Item '+(index+1)+' — ':'')+(product.name||item.product||sale.product||'Produto');
-  productHtml+='<div class="sale-cost-product"><b>'+esc(label)+' (Qtd.: '+qty+')</b>'+(materialRows?'<div class="sale-cost-scroll"><table class="sale-cost-table"><thead><tr><th>Material</th><th>Consumo</th><th>Custo unitário</th><th>Total</th></tr></thead><tbody>'+materialRows+'</tbody></table></div>':'<p class="sub">Nenhum material detalhado na ficha técnica.</p>')+'<div class="sale-cost-subtotals"><span>Materiais: <b>'+fmt(itemMaterials)+'</b></span><span>Componentes: <b>'+fmt(components)+'</b></span><span>Energia: <b>'+fmt(machine.energy)+'</b></span><span>Depreciação: <b>'+fmt(machine.depreciation)+'</b></span><span>Desgaste: <b>'+fmt(machine.wear)+'</b></span></div></div>';
- });
- const productionTotal=materialsTotal+componentsTotal+energyTotal+depreciationTotal+wearTotal+otherTotal;
- const packaging=Math.max(0,Number(sale.packaging)||0);
- const fee=Math.max(0,Number(sale.fee)||0);
- const gross=Math.max(0,Number(sale.grossValue??sale.value)||0);
- const net=Math.max(0,Number(sale.netValue)||Math.max(0,gross-fee));
- const tr=document.createElement('tr');tr.id=detailId;tr.className='sale-cost-detail-row';
- tr.innerHTML='<td colspan="13"><div class="sale-cost-detail"><div class="sale-cost-heading"><b>Detalhamento dos custos do pedido</b><span>Valores calculados conforme a ficha técnica e os custos cadastrados</span></div>'+productHtml+'<div class="sale-cost-summary"><div><span>Materiais</span><b>'+fmt(materialsTotal)+'</b></div><div><span>Componentes e insumos</span><b>'+fmt(componentsTotal)+'</b></div><div><span>Energia</span><b>'+fmt(energyTotal)+'</b></div><div><span>Depreciação</span><b>'+fmt(depreciationTotal)+'</b></div><div><span>Desgaste da impressora</span><b>'+fmt(wearTotal)+'</b></div><div><span>Embalagem</span><b>'+fmt(packaging)+'</b></div><div><span>Custo de produção</span><b>'+fmt(productionTotal+packaging)+'</b></div><div><span>Taxas e comissões registradas</span><b>'+fmt(fee)+'</b></div><div><span>Valor bruto da venda</span><b>'+fmt(gross)+'</b></div><div><span>Valor líquido registrado</span><b>'+fmt(net)+'</b></div></div><p class="sale-cost-note">As taxas são mostradas conforme o valor salvo no pedido. Este detalhamento é informativo e não cria despesas nem movimentações financeiras.</p></div></td>';
- mainRow.insertAdjacentElement('afterend',tr);
+  materialsTotal+=materials;componentsTotal+=componentValue;energyTotal+=machine.energy;depreciationTotal+=machine.depreciation;wearTotal+=machine.wear;
+  const materialBlock=materialRows.length?'<div class="sale-cost-category"><b>Filamentos e materiais</b>'+materialRows.map(row=>line(esc(row.name)+' · '+row.used.toLocaleString("pt-BR",{maximumFractionDigits:4})+' '+esc(row.unit)+' × '+fmt(row.unitCost),row.value)).join("")+line("Subtotal de materiais",materials)+'</div>':'<div class="sale-cost-category"><b>Filamentos e materiais</b><p class="sale-cost-note">Nenhum material detalhado na ficha técnica.</p>'+line("Custo de materiais",materials)+'</div>';
+  const componentBlock='<div class="sale-cost-category"><b>Componentes e outros insumos</b>'+(components.length?components.map(row=>line(esc(row.name)+' · '+row.used.toLocaleString("pt-BR",{maximumFractionDigits:3})+' '+esc(row.unit),row.value)).join(""):'<p class="sale-cost-note">Nenhum componente cadastrado.</p>')+line("Subtotal de componentes",componentValue)+'</div>';
+  const machineBlock='<div class="sale-cost-category"><b>Custos da máquina</b>'+line("Energia elétrica · "+hours.toLocaleString("pt-BR",{maximumFractionDigits:2})+" h",machine.energy)+line("Depreciação da impressora",machine.depreciation)+line("Desgaste e manutenção",machine.wear)+line("Subtotal da máquina",machine.total)+'</div>';
+  return '<div class="sale-cost-product"><b>'+esc(label)+' (Qtd.: '+qty+')</b><div class="sale-cost-breakdown">'+materialBlock+componentBlock+machineBlock+'</div><div class="sale-cost-subtotals"><span>Custo de produção do item: <b>'+fmt(materials+componentValue+machine.total)+'</b></span></div></div>';
+ }).join("");
+ const productionTotal=materialsTotal+componentsTotal+energyTotal+depreciationTotal+wearTotal;
+ const packaging=Math.max(0,Number(sale.packaging)||0),fee=Math.max(0,Number(sale.fee)||0);
+ const gross=Math.max(0,Number(sale.grossValue??sale.value)||0),net=Math.max(0,Number(sale.netValue)||Math.max(0,gross-fee));
+ const totalCost=productionTotal+packaging;
+ const tr=document.createElement("tr");tr.id=detailId;tr.className="sale-cost-detail-row";
+ tr.innerHTML='<td colspan="13"><div class="sale-cost-detail"><div class="sale-cost-heading"><b>Detalhamento dos custos do pedido</b><span>Valores calculados conforme a ficha técnica de cada produto</span></div>'+productHtml+'<div class="sale-cost-summary"><div><span>Filamentos e materiais</span><b>'+fmt(materialsTotal)+'</b></div><div><span>Componentes e insumos</span><b>'+fmt(componentsTotal)+'</b></div><div><span>Energia elétrica</span><b>'+fmt(energyTotal)+'</b></div><div><span>Depreciação</span><b>'+fmt(depreciationTotal)+'</b></div><div><span>Desgaste e manutenção</span><b>'+fmt(wearTotal)+'</b></div><div><span>Embalagem</span><b>'+fmt(packaging)+'</b></div><div><span>Custo total calculado</span><b>'+fmt(totalCost)+'</b></div><div><span>Taxas e comissões</span><b>'+fmt(fee)+'</b></div><div><span>Valor bruto da venda</span><b>'+fmt(gross)+'</b></div><div><span>Valor líquido registrado</span><b>'+fmt(net)+'</b></div><div><span>Lucro estimado</span><b>'+fmt(net-totalCost)+'</b></div></div><p class="sale-cost-note">Detalhamento informativo, calculado com os dados cadastrados. Não cria despesas nem movimentações financeiras.</p></div></td>';
+ mainRow.insertAdjacentElement("afterend",tr);
 }
 function saleProductionProgress(s){
  const items=Array.isArray(s.items)&&s.items.length?s.items:[{productId:s.productId,product:s.product,variantId:s.variantId,variantName:s.variantName,colorId:s.colorId,colorName:s.colorName,qty:s.qty||1}];
