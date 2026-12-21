@@ -789,14 +789,6 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
 <div class="card"><div class="dash-card-icon">▢</div><div><div class="label">Pedidos</div><div class="value" id="dashOrders">0</div><div class="card-foot" id="dashOrdersFoot">Pedidos registrados</div><small class="dashboard-kpi-comparison" id="compareOrdersChange" hidden></small></div></div>
 </div>
 
-<div class="panel" id="dashboardFrequentCustomers" style="margin:0 0 18px;padding:14px 18px;max-width:520px">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px">
-    <div><h2 style="font-size:15px;margin:0">Clientes que mais compram</h2><div class="sub">Ranking de compras • todos os períodos</div></div>
-    <span class="tag">★ Frequentes</span>
-  </div>
-  <div id="dashboardFrequentCustomersList" style="display:grid;gap:7px"><div class="sub">Carregando clientes...</div></div>
-</div>
-
 <div class="panel" id="dailySalesPanel" style="margin-bottom:18px">
   <div class="top" style="margin-bottom:8px;align-items:flex-start">
     <div><h2>Vendas diárias</h2><div class="sub" id="dailySalesSubtitle">Valor bruto vendido por dia</div></div>
@@ -5698,7 +5690,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '184';
+const GESTOR_APP_VERSION = '185';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
