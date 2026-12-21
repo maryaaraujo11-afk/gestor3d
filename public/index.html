@@ -5368,7 +5368,7 @@ function printDirectSale(id){
  const sale=directSales().find(s=>String(s.id)===String(id));if(!sale)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const logo=db.settings?.logo||"",items=directSaleItems(sale),quote=findDirectSaleQuote(sale);
- const fmtDate=value=>{const raw=String(value||"").trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){const [y,m,d]=raw.split("-");return d+"/"+m+"/"+y;}return raw||"—";};
+ const fmtDate=value=>{const raw=String(value||"").trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){const [y,m,d]=raw.split("-");return d+"-"+m+"-"+y;}return raw||"—";};
  const rows=items.map(i=>{const qty=Math.max(1,Number(i.qty)||1),unit=Number.isFinite(Number(i.unitAmount))?Number(i.unitAmount):(Number(i.amount)||0)/qty,total=Number(i.amount)||unit*qty;return "<tr><td>"+esc(i.product)+"</td><td>"+qty+"</td><td>"+dsMoney(unit)+"</td><td>"+dsMoney(total)+"</td></tr>";}).join("");
  const subtotal=items.reduce((sum,i)=>sum+(Number(i.amount)||0),0);
  const quoteGross=Number(quote?.grossPrice??((Number(quote?.price)||0)*(Number(quote?.qty)||1)));
