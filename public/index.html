@@ -4529,6 +4529,12 @@ function handleSalesCustomerInput(value){
  if(match){
   const input=document.getElementById("sCustomerName");
   if(input&&customerKey(input.value)===customerKey(name))input.value=match.name;
+  const state=document.getElementById("sState");
+  if(state&&!state.value){
+   const raw=String(match.state||"").trim().toUpperCase();
+   const uf=(raw.match(/\\b([A-Z]{2})\\b/)||[])[1]||raw;
+   if([...state.options].some(option=>option.value===uf))state.value=uf;
+  }
  }
 }
 function customerKey(name){return normalizeCustomerName(name).toLocaleLowerCase("pt-BR");}
@@ -5708,7 +5714,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '186';
+const GESTOR_APP_VERSION = '187';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
