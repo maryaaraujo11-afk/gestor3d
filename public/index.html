@@ -5117,6 +5117,8 @@ function renderDirectSales(){
   periodSelect.value=selected==="total"||months.includes(selected)?selected:(months[0]||"total");
  }
  const selectedPeriod=document.getElementById("dsPeriod")?.value||"total";
+ const periodFoot=selectedPeriod==="total"?"Todos os períodos":mapMonthLabel(selectedPeriod);
+ ["dsCountFoot","dsTotalFoot"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=periodFoot;});
  const visibleSales=selectedPeriod==="total"?sales:sales.filter(s=>directSaleMonth(s)===selectedPeriod);
  const activePeriodSales=visibleSales.filter(s=>s.status!=="Cancelado");
  const c=document.getElementById("dsCount"),t=document.getElementById("dsTotal"),n=document.getElementById("dsNet"),pr=document.getElementById("dsProfit"),d=document.getElementById("dsDue");
