@@ -1340,7 +1340,7 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
 <div class="panel sales-form-panel"><div class="sales-panel-heading"><div><span class="sales-eyebrow">NOVO REGISTRO</span><h2 id="saleFormTitle">Registrar venda / pedido</h2><p>Preencha os dados da compra e acompanhe a produção em um só lugar.</p></div></div><div class="formgrid">
 <div class="field"><label>Data da compra</label><input id="sDate" type="date"></div>
 <div class="field"><label>Horário da compra</label><input id="sTime" type="time"></div>
-<div class="field"><label>Primeiro nome do cliente</label><input id="sCustomerName" type="text" placeholder="Ex.: Maria"></div>
+<div class="field"><label>Cliente</label><input id="sCustomerName" type="text" list="sCustomerSuggestions" placeholder="Digite para buscar cliente..." autocomplete="off" oninput="handleSalesCustomerInput(this.value)"><datalist id="sCustomerSuggestions"></datalist></div>
 <div class="field"><label>Estado da compra</label><select id="sState"><option value="">Selecione o estado</option><option value="AC">Acre (AC)</option><option value="AL">Alagoas (AL)</option><option value="AP">Amapá (AP)</option><option value="AM">Amazonas (AM)</option><option value="BA">Bahia (BA)</option><option value="CE">Ceará (CE)</option><option value="DF">Distrito Federal (DF)</option><option value="ES">Espírito Santo (ES)</option><option value="GO">Goiás (GO)</option><option value="MA">Maranhão (MA)</option><option value="MT">Mato Grosso (MT)</option><option value="MS">Mato Grosso do Sul (MS)</option><option value="MG">Minas Gerais (MG)</option><option value="PA">Pará (PA)</option><option value="PB">Paraíba (PB)</option><option value="PR">Paraná (PR)</option><option value="PE">Pernambuco (PE)</option><option value="PI">Piauí (PI)</option><option value="RJ">Rio de Janeiro (RJ)</option><option value="RN">Rio Grande do Norte (RN)</option><option value="RS">Rio Grande do Sul (RS)</option><option value="RO">Rondônia (RO)</option><option value="RR">Roraima (RR)</option><option value="SC">Santa Catarina (SC)</option><option value="SP">São Paulo (SP)</option><option value="SE">Sergipe (SE)</option><option value="TO">Tocantins (TO)</option></select></div>
 <div class="field"><label>Prazo para postagem</label><select id="sPostDays"><option value="1">1 dia útil</option><option value="2">2 dias úteis</option><option value="3">3 dias úteis</option><option value="4">4 dias úteis</option><option value="5">5 dias úteis</option></select></div>
 <div class="field"><label>Data limite para postagem</label><input id="sDueDate" type="date" readonly></div>
@@ -4513,6 +4513,24 @@ function reportMonthLabel(month){
 }
 
 function normalizeCustomerName(name){return String(name||"").trim().replace(/\s+/g," ");}
+function populateSalesCustomerSuggestions(){
+ if(typeof syncCustomersFromSales==="function")syncCustomersFromSales();
+ if(typeof syncCustomersFromDirectSales==="function")syncCustomersFromDirectSales();
+ const names=[...(db.customers||[])].map(c=>String(c.name||"").trim()).filter(Boolean);
+ const unique=[...new Map(names.map(n=>[customerKey(n),n])).values()].sort((a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"}));
+ const list=document.getElementById("sCustomerSuggestions");
+ if(list)list.innerHTML=unique.map(n=>'<option value="'+String(n).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'"></option>').join("");
+}
+function handleSalesCustomerInput(value){
+ populateSalesCustomerSuggestions();
+ const name=String(value||"").trim();
+ if(!name)return;
+ const match=(db.customers||[]).find(c=>customerKey(c.name)===customerKey(name));
+ if(match){
+  const input=document.getElementById("sCustomerName");
+  if(input&&customerKey(input.value)===customerKey(name))input.value=match.name;
+ }
+}
 function customerKey(name){return normalizeCustomerName(name).toLocaleLowerCase("pt-BR");}
 function syncCustomersFromSales(){db.customers=Array.isArray(db.customers)?db.customers:[];(db.sales||[]).forEach(s=>{const name=normalizeCustomerName(s.customerName);if(!name)return;let c=db.customers.find(x=>customerKey(x.name)===customerKey(name));if(!c){c={id:String(Date.now()+Math.random()),name,state:s.state||"",createdAt:todayISO()};db.customers.push(c);}if(s.state)c.state=s.state;c.updatedAt=s.dateISO||todayISO();});}
 function syncCustomersFromDirectSales(){
@@ -5690,7 +5708,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '185';
+const GESTOR_APP_VERSION = '186';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
