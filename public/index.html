@@ -5170,7 +5170,7 @@ function openDirectSaleCharge(id){
  const customer=String(sale.client||"cliente").trim(),product=String(sale.product||"pedido").trim();
  const lines=["Olá, "+customer+"! Tudo bem? 😊","Estou passando para lembrar do pagamento referente ao seu pedido: "+product+".","Valor pendente: "+dsMoney(amount)+(due?"\\nPrazo combinado: "+due:""),pixKey?"Chave Pix: "+pixKey:"Chave Pix: (cadastre nas Configurações do Gestor 3D)",pixName?"Favorecido: "+pixName:"","Assim que realizar o pagamento, pode me enviar o comprovante por aqui. Muito obrigada! ❤️"];
  document.getElementById("dsChargeCustomer").textContent=customer+" • Saldo pendente: "+dsMoney(amount);
- document.getElementById("dsChargeMessage").value=lines.join("\\n");
+ document.getElementById("dsChargeMessage").value=lines.join("\n");
  document.getElementById("dsChargePixKey").value=pixKey||"Cadastre sua chave Pix em Configurações";
  document.getElementById("dsChargePixName").textContent=pixName?"Favorecido: "+pixName:"";
  const modal=document.getElementById("dsChargeModal");modal.classList.remove("hidden");modal.style.display="flex";
