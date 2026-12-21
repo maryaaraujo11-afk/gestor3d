@@ -745,35 +745,6 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
 #directSales #dsTable .ds-status-select.ds-status-ready{background:#e4f6eb!important;border-color:#9ed6b4!important;color:#176b40!important}
 #directSales #dsTable .ds-status-select.ds-status-delivered{background:#f1efed!important;border-color:#d8d1cb!important;color:#625b55!important}
 #directSales #dsTable .ds-status-select.ds-status-cancelled{background:#ffebea!important;border-color:#e9b5b1!important;color:#a33e38!important}
-</style><style id="finance-cash-report-style">
-.finance-cash-report{display:grid;grid-template-columns:minmax(275px,.82fr) minmax(0,1.55fr);gap:15px;margin:0 0 16px;align-items:stretch}
-.finance-cash-summary,.finance-cash-detail{min-width:0;background:#fff;border:1px solid var(--fin-border);border-radius:15px;padding:19px;box-shadow:0 3px 12px rgba(57,42,32,.025)}
-.finance-cash-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
-.finance-cash-title h2{font-size:17px;letter-spacing:-.25px;margin:5px 0}
-.finance-cash-title .sub{font-size:11px;line-height:1.45;margin:0}
-.finance-cash-lines{border:1px solid #eee7e2;border-radius:9px;overflow:hidden}
-.finance-cash-line{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-bottom:1px solid #f0ebe7;font-size:11px}
-.finance-cash-line:last-child{border-bottom:0}
-.finance-cash-line span{color:#6f655e}
-.finance-cash-line strong{white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
-.finance-cash-line .cash-positive,.finance-cash-table .cash-positive{color:#267b58}
-.finance-cash-line .cash-negative,.finance-cash-table .cash-negative{color:#b45b55}
-.finance-cash-total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;padding:13px 12px;border:1px solid #e7e1dc;border-radius:9px;background:#faf8f6}
-.finance-cash-total span{font-size:12px;font-weight:850;color:#514740}
-.finance-cash-total strong{font-size:19px;color:#267b58;font-variant-numeric:tabular-nums}
-.finance-cash-total strong.negative{color:#b45b55}
-.finance-cash-note{font-size:10px;line-height:1.5;color:#968a82;margin-top:10px}
-.finance-cash-table-wrap{overflow:auto;border:1px solid #eee7e2;border-radius:9px}
-.finance-cash-table{width:100%;min-width:520px;border-collapse:separate;border-spacing:0;font-size:11px}
-.finance-cash-table th{padding:11px 10px;background:#faf7f4;text-align:left;color:#81746c;font-size:10px;white-space:nowrap;border-bottom:1px solid #eee7e2}
-.finance-cash-table td{padding:10px;border-bottom:1px solid #f1ebe7;color:#594e47;vertical-align:top}
-.finance-cash-table tr:last-child td{border-bottom:0}
-.finance-cash-table td:nth-child(2){min-width:155px}
-.finance-cash-table td:nth-child(2) small{display:block;margin-top:3px;color:#9a8f88;font-size:9px}
-.finance-cash-table td:nth-child(n+3){text-align:right;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
-.finance-cash-empty{text-align:center!important;color:#968a82!important;padding:25px!important}
-@media(max-width:1000px){.finance-cash-report{grid-template-columns:1fr}}
-@media(max-width:650px){.finance-cash-summary,.finance-cash-detail{padding:15px}.finance-cash-title{flex-wrap:wrap}}
 </style></head>
 <body>
 <div class="app">
@@ -1453,18 +1424,6 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
    <div class="finance-kpi-top"><span class="finance-kpi-label">Resultado operacional</span><span class="finance-kpi-icon finance-icon-neutral">◷</span></div>
    <div class="finance-kpi-value" id="finOperatingResult">R$ 0,00</div>
    <div class="finance-kpi-foot">Estimativa após custos e despesas</div>
-  </div>
- </div>
- <div class="finance-cash-report">
-  <div class="finance-cash-summary">
-   <div class="finance-cash-title"><div><span class="finance-eyebrow">VISÃO GERAL</span><h2>Resumo de caixa</h2><p id="financeCashPeriod" class="sub">Período selecionado</p></div></div>
-   <div class="finance-cash-lines" id="financeCashSummary"><div class="sub">Calculando resumo…</div></div>
-   <div class="finance-cash-total"><span>Saldo do período</span><strong id="financeCashNet">R$ 0,00</strong></div>
-   <div class="finance-cash-note">O saldo considera somente entradas e saídas registradas no período. Saldo inicial e valores não lançados não são presumidos.</div>
-  </div>
-  <div class="finance-cash-detail">
-   <div class="finance-cash-title"><div><span class="finance-eyebrow">MOVIMENTAÇÕES</span><h2>Fluxo de caixa detalhado</h2><p class="sub">Entradas e saídas organizadas por data, da mais recente para a mais antiga.</p></div><span id="financeCashRowsCount" class="finance-count-pill">0 lançamentos</span></div>
-   <div class="finance-cash-table-wrap"><table class="finance-cash-table"><thead><tr><th>Data</th><th>Descrição</th><th>Entradas</th><th>Saídas</th></tr></thead><tbody id="financeCashDetail"><tr><td colspan="4">Calculando movimentações…</td></tr></tbody></table></div>
   </div>
  </div>
  <div class="panel" style="margin:0 0 16px;padding:18px">
@@ -5214,22 +5173,6 @@ function renderFinancePanel(){
    return "<tr><td>"+formatDateISO(sale.dateISO||sale.date||"")+"</td><td>"+nm+"</td><td>"+qty+"</td><td>"+money(filament)+"</td><td>"+money(supplies)+"</td><td>"+money(energy)+"</td><td>"+money(maintenance)+"</td><td>"+money(depreciation)+"</td><td>"+money(fee)+"</td><td><b>"+money(total)+"</b></td></tr>";
   }).join("")||'<tr><td colspan="11">Nenhum produto vendido no período.</td></tr>';
  }
- const cashSales=rows.filter(r=>r.type==="Entrada").reduce((a,r)=>a+r.value,0);
- const cashPurchases=rows.filter(r=>r.id==="purchase").reduce((a,r)=>a+r.value,0);
- const cashExpenses=rows.filter(r=>r.id==="expense").reduce((a,r)=>a+r.value,0);
- const cashOut=cashPurchases+cashExpenses,cashNet=cashSales-cashOut;
- const periodLabel=document.getElementById("financeCashPeriod");if(periodLabel)periodLabel.textContent=financePeriodLabel();
- const summary=document.getElementById("financeCashSummary");
- if(summary){
-  const line=(label,value,kind="")=>'<div class="finance-cash-line"><span>'+label+'</span><strong class="'+kind+'">'+money(value)+'</strong></div>';
-  summary.innerHTML=line("Recebimentos de vendas",cashSales,"cash-positive")+line("Compras de materiais",cashPurchases,"cash-negative")+line("Despesas operacionais",cashExpenses,"cash-negative")+line("Total de entradas",cashSales,"cash-positive")+line("Total de saídas",cashOut,"cash-negative");
- }
- const cashNetEl=document.getElementById("financeCashNet");if(cashNetEl){cashNetEl.textContent=money(cashNet);cashNetEl.classList.toggle("negative",cashNet<0);}
- const cashBody=document.getElementById("financeCashDetail");
- if(cashBody){
-  cashBody.innerHTML=rows.map(r=>'<tr><td style="white-space:nowrap">'+(r.date?formatDateISO(r.date):"—")+'</td><td><b>'+financeEscape(r.name)+'</b><small>'+financeEscape(r.category||"")+'</small></td><td class="cash-positive">'+(r.type==="Entrada"?money(r.value):"—")+'</td><td class="cash-negative">'+(r.type==="Saída"?money(r.value):"—")+'</td></tr>').join("")||'<tr><td colspan="4" class="finance-cash-empty">Nenhuma movimentação registrada neste período.</td></tr>';
- }
- const cashCount=document.getElementById("financeCashRowsCount");if(cashCount)cashCount.textContent=rows.length+" "+(rows.length===1?"lançamento":"lançamentos");
  const put=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=money(val);};
  put("finCashIn",inflow);put("finMaterialOut",materialOut);put("finSuppliesOut",suppliesOut);put("finExpenseOut",expenseOut);put("finEnergyOut",energyOut);put("finMaintenanceOut",maintenanceOut);put("finFilamentOut",filamentOut);put("finCashBalance",balance);put("finTotalOut",out);put("finOperatingResult",operating);
  const balanceEl=document.getElementById("finCashBalance");if(balanceEl)balanceEl.style.color=balance<0?"#b54b4b":"#2f7d57";
