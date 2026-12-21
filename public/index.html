@@ -841,6 +841,7 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
             <div class="calc-title">▣ AJUSTES DO ORÇAMENTO</div>
             <div class="formgrid">
               <div class="field"><label>Nome do comprador</label><input id="calcBuyerName" placeholder="Ex.: Maria José"></div>
+              <div class="field"><label>Prazo de entrega</label><input id="calcDeliveryDate" type="date"><small style="display:block;color:var(--muted);margin-top:5px">Data prevista para entregar ao cliente.</small></div>
               <div class="field"><label>Preço por unidade no orçamento (R$)</label><input id="calcQuoteUnitPrice" type="number" min="0" step=".01" placeholder="Usar preço calculado"></div>
               <div class="field"><label>Desconto</label><div style="display:grid;grid-template-columns:110px 1fr;gap:8px"><select id="calcDiscountMode" onchange="updateQuoteDiscountLabel();updateQuoteAdjustments()"><option value="value">Em R$</option><option value="percent">Em %</option></select><input id="calcDiscount" type="number" min="0" step=".01" value="0" placeholder="0,00" oninput="updateQuoteAdjustments()"></div><small id="calcDiscountHint" style="display:block;color:var(--muted);margin-top:5px">Informe o desconto em reais.</small></div>
               <div class="field"><label>Frete (R$)</label><input id="calcFreight" type="number" min="0" step=".01" value="0" oninput="updateQuoteAdjustments()"></div>
@@ -2965,6 +2966,12 @@ function printQuote(id){
  const gross=Number(q.grossPrice??((+q.price||0)*(+q.qty||1)));
  const discount=Number(q.discount)||0, freight=Number(q.freight)||0;
  const finalTotal=Number(q.finalTotal??Math.max(0,gross-discount+freight));
+ const enteredHours=parseHoursInput(q.calcHours||"0");
+ const batchQty=Math.max(1,Number(q.calcProductionBatchQty)||1);
+ const unitHours=q.calcBasis==="batch"?enteredHours/batchQty:enteredHours;
+ const totalMinutes=Math.max(0,Math.round(unitHours*(Number(q.qty)||1)*60));
+ const productionTime= totalMinutes>=60 ? Math.floor(totalMinutes/60)+"h "+String(totalMinutes%60).padStart(2,"0")+"min" : totalMinutes+"min";
+ const deliveryDate=q.calcDeliveryDate?new Date(q.calcDeliveryDate+"T12:00:00").toLocaleDateString("pt-BR"):"";
  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orçamento - ${esc(q.name)}</title><style>
  body{font-family:Arial,sans-serif;color:#2d2926;margin:0;padding:35px}.sheet{max-width:800px;margin:auto;border:1px solid #ddd;padding:35px;border-radius:12px}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #8b5e4a;padding-bottom:18px}.logo{max-width:220px;max-height:80px}.brand{font-size:24px;font-weight:800}.meta{color:#777;font-size:12px;margin-top:5px}h1{font-size:22px;margin:25px 0 8px}.box{background:#f8f5f3;padding:15px;border-radius:8px;margin:14px 0}.row{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-bottom:1px solid #eee}.row:last-child{border:0}.discount{color:#b54b4b}.freight{color:#4d7d65}.total{font-size:22px;font-weight:800;color:#8b5e4a}.thanks{font-size:14px;line-height:1.5}.foot{margin-top:35px;color:#777;font-size:11px;text-align:center}@media print{body{padding:0}.sheet{border:0}} 
 /* V125 — redesign real do dashboard: hierarquia, profundidade e cartões */
@@ -3086,7 +3093,7 @@ table tbody tr:hover td{background:#fcf7f2}
 
 </style></head><body><div class="sheet"><div class="head">${logo?`<img class="logo" src="${logo}" alt="Logo">`:`<div class="brand">Gestor 3D</div>`}<div style="text-align:right"><b>ORÇAMENTO</b><div class="meta">${esc(q.date)}</div></div></div>
  ${q.buyerName?`<div class="meta" style="margin-top:18px">Cliente: <b style="color:#2d2926">${esc(q.buyerName)}</b></div>`:""}
- <h1>${esc(q.name)}</h1><div class="box"><div class="row"><span>Quantidade</span><b>${esc(q.qty)}</b></div>${q.colors?`<div class="row"><span>Cores / acabamento</span><b>${esc(q.colors)}</b></div>`:""}<div class="row"><span>Preço por unidade</span><b>${money(q.price)}</b></div><div class="row"><span>Subtotal</span><b>${money(gross)}</b></div>${discount>0?`<div class="row discount"><span>Desconto ${q.discountPercent!=null?`(${Number(q.discountPercent).toLocaleString("pt-BR",{maximumFractionDigits:2})}%)`:q.discountMode==="percent"?`(${Number(q.discountInput||0).toLocaleString("pt-BR",{maximumFractionDigits:2})}%)`:""}</span><b>- ${money(discount)}</b></div>`:""}${freight>0?`<div class="row freight"><span>Frete</span><b>+ ${money(freight)}</b></div>`:""}<div class="row"><span><b>Total final</b></span><b class="total">${money(finalTotal)}</b></div></div>
+ <h1>${esc(q.name)}</h1><div class="box"><div class="row"><span>Quantidade</span><b>${esc(q.qty)}</b></div><div class="row"><span>Tempo estimado de produção</span><b>${esc(productionTime)}</b></div>${deliveryDate?`<div class="row"><span>Prazo de entrega previsto</span><b>${esc(deliveryDate)}</b></div>`:""}${q.colors?`<div class="row"><span>Cores / acabamento</span><b>${esc(q.colors)}</b></div>`:""}<div class="row"><span>Preço por unidade</span><b>${money(q.price)}</b></div><div class="row"><span>Subtotal</span><b>${money(gross)}</b></div>${discount>0?`<div class="row discount"><span>Desconto ${q.discountPercent!=null?`(${Number(q.discountPercent).toLocaleString("pt-BR",{maximumFractionDigits:2})}%)`:q.discountMode==="percent"?`(${Number(q.discountInput||0).toLocaleString("pt-BR",{maximumFractionDigits:2})}%)`:""}</span><b>- ${money(discount)}</b></div>`:""}${freight>0?`<div class="row freight"><span>Frete</span><b>+ ${money(freight)}</b></div>`:""}<div class="row"><span><b>Total final</b></span><b class="total">${money(finalTotal)}</b></div></div>
  ${q.details?`<div class="box"><b>Observações</b><div style="margin-top:8px">${esc(q.details)}</div></div>`:""}${q.thankYou?`<div class="box thanks"><b>${esc(q.thankYou)}</b></div>`:""}<div class="foot">Orçamento gerado pelo Gestor 3D.</div></div><script>window.onload=()=>window.print();<\/script></body></html>`;
  const w=window.open("","_blank","width=900,height=800"); if(!w){alert("Permita pop-ups para imprimir o orçamento.");return;} w.document.write(html); w.document.close();
 }
@@ -3120,7 +3127,7 @@ function updateQuoteAdjustments(){
 }
 function clearQuoteAdjustments(){
  editingQuoteId=null;
- ["calcBuyerName","calcQuoteUnitPrice","calcDiscount","calcFreight","calcThankYou"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
+ ["calcBuyerName","calcDeliveryDate","calcQuoteUnitPrice","calcDiscount","calcFreight","calcThankYou"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
  const mode=document.getElementById("calcDiscountMode");if(mode)mode.value="value";
  const d=document.getElementById("calcDiscount"); if(d)d.value=0;updateQuoteDiscountLabel();
  const f=document.getElementById("calcFreight"); if(f)f.value=0;
@@ -3136,6 +3143,7 @@ function editQuote(id){
  document.getElementById("calcColors").value=q.colors||"";
  document.getElementById("calcDetails").value=q.details||"";
  document.getElementById("calcBuyerName").value=q.buyerName||"";
+ document.getElementById("calcDeliveryDate").value=q.calcDeliveryDate||"";
  document.getElementById("calcQuoteUnitPrice").value=q.price??"";
  document.getElementById("calcDiscountMode").value=q.discountMode||"value";
  document.getElementById("calcDiscount").value=q.discountInput??q.discount??0;
@@ -3159,7 +3167,8 @@ function editQuote(id){
    calcMargin:q.calcMargin??33,
    calcFee:q.calcFee??20,
    calcProductionBatchQty:q.calcProductionBatchQty??q.qty??1,
-   calcSalesChannel:q.calcSalesChannel||"shopee"
+   calcSalesChannel:q.calcSalesChannel||"shopee",
+   calcDeliveryDate:q.calcDeliveryDate||""
  };
  Object.entries(fields).forEach(([id,value])=>{const e=document.getElementById(id);if(e)e.value=value;});
  updateCalcBasisUI();
@@ -3219,6 +3228,7 @@ function saveQuote(status){
    colors:document.getElementById("calcColors").value.trim(),
    details:document.getElementById("calcDetails").value.trim(),
    buyerName:document.getElementById("calcBuyerName").value.trim(),
+   calcDeliveryDate:document.getElementById("calcDeliveryDate")?.value||"",
    thankYou:document.getElementById("calcThankYou").value.trim(),
    status,
    productId:selectedProductId||matchedProduct?.id||null,
