@@ -5101,7 +5101,7 @@ function renderDirectSales(){
  const periodSelect=document.getElementById("dsPeriod");
  if(periodSelect){
   const selected=periodSelect.value||"total";
-  const months=[...new Set(sales.map(s=>String(s.dateISO||s.purchaseDate||"").slice(0,7)).filter(k=>/^\\d{4}-\\d{2}$/.test(k)))].sort().reverse();
+  const months=[...new Set(sales.map(s=>String(s.dateISO||s.purchaseDate||"").slice(0,7)).filter(k=>/^\d{4}-\d{2}$/.test(k)))].sort().reverse();
   periodSelect.innerHTML='<option value="total">Total geral</option>'+months.map(k=>'<option value="'+k+'">'+mapMonthLabel(k)+'</option>').join("");
   periodSelect.value=selected==="total"||months.includes(selected)?selected:(months[0]||"total");
  }
