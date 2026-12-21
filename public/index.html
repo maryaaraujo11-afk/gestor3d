@@ -717,7 +717,35 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
  #directSales #dsItemsWrap .ds-item-row>.btn{grid-column:3!important;grid-row:2!important}
 }
 </style>
-</head>
+<style id="daily-sales-blue-chart-style">
+/* V128 — gráfico de vendas em azul, com comparação mais limpa */
+#dailySalesPanel{background:linear-gradient(145deg,#ffffff 0%,#f8fbff 100%)!important;border:1px solid #dce8f5!important;box-shadow:0 10px 28px rgba(37,99,235,.055)!important;border-radius:16px!important}
+#dailySalesPanel>.top{border-bottom:1px solid #e7eef7!important}
+#dailySalesPanel #dailySalesChart{min-height:132px!important;align-items:flex-end!important;gap:3px!important;padding:10px 4px 2px!important;scrollbar-color:#bfdbfe transparent}
+#dailySalesPanel #dailySalesChart>div{flex-shrink:0}
+#dailySalesPanel .top>div:last-child{background:#eff6ff!important;border:1px solid #dbeafe!important;border-radius:12px!important}
+#dailySalesTotal{color:#1d4ed8!important}
+#dailySalesPanel>.sub:last-child{color:#7b8da5!important}
+@media(max-width:700px){#dailySalesPanel #dailySalesChart{min-height:122px!important}}
+</style>
+<style id="direct-sales-status-highlights">
+#directSales #dsTable tr.ds-status-open>td{background:#fffaf0}
+#directSales #dsTable tr.ds-status-open>td:first-child{box-shadow:inset 3px 0 #d99a28}
+#directSales #dsTable tr.ds-status-production>td{background:#f1f7ff}
+#directSales #dsTable tr.ds-status-production>td:first-child{box-shadow:inset 3px 0 #4b83d1}
+#directSales #dsTable tr.ds-status-ready>td{background:#effaf3}
+#directSales #dsTable tr.ds-status-ready>td:first-child{box-shadow:inset 3px 0 #269b62}
+#directSales #dsTable tr.ds-status-delivered>td{background:#fbfaf8}
+#directSales #dsTable tr.ds-status-delivered>td:first-child{box-shadow:inset 3px 0 #9a918a}
+#directSales #dsTable tr.ds-status-cancelled>td{background:#fff3f2}
+#directSales #dsTable tr.ds-status-cancelled>td:first-child{box-shadow:inset 3px 0 #cc625b}
+#directSales #dsTable .ds-status-select{font-weight:700;border-radius:8px;min-width:112px;padding:7px 9px}
+#directSales #dsTable .ds-status-select.ds-status-open{background:#fff3d6!important;border-color:#e7c77f!important;color:#87560a!important}
+#directSales #dsTable .ds-status-select.ds-status-production{background:#e6f0ff!important;border-color:#a9c7f0!important;color:#245a9c!important}
+#directSales #dsTable .ds-status-select.ds-status-ready{background:#e4f6eb!important;border-color:#9ed6b4!important;color:#176b40!important}
+#directSales #dsTable .ds-status-select.ds-status-delivered{background:#f1efed!important;border-color:#d8d1cb!important;color:#625b55!important}
+#directSales #dsTable .ds-status-select.ds-status-cancelled{background:#ffebea!important;border-color:#e9b5b1!important;color:#a33e38!important}
+</style></head>
 <body>
 <div class="app">
 <aside class="side">
@@ -5445,14 +5473,17 @@ function renderDirectSales(){
  const selectedPeriod=document.getElementById("dsPeriod")?.value||"total";
  const periodFoot=selectedPeriod==="total"?"Todos os períodos":mapMonthLabel(selectedPeriod);
  ["dsCountFoot","dsTotalFoot"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=periodFoot;});
- const visibleSales=selectedPeriod==="total"?sales:sales.filter(s=>directSaleMonth(s)===selectedPeriod);
+ const visibleSales=(selectedPeriod==="total"?sales:sales.filter(s=>directSaleMonth(s)===selectedPeriod)).slice().sort((a,b)=>{
+  const stamp=s=>{const v=s.dateISO||s.purchaseDate||s.date||s.createdAt||"";if(typeof v==="number")return v<100000000000?v*1000:v;const raw=String(v);if(raw.includes("/")){const p=raw.split("/");if(p.length===3)return new Date(Number(p[2]),Number(p[1])-1,Number(p[0])).getTime();}const n=Date.parse(raw);return Number.isFinite(n)?n:0;};
+  return stamp(b)-stamp(a);
+ });
  const activePeriodSales=visibleSales.filter(s=>s.status!=="Cancelado");
  const c=document.getElementById("dsCount"),t=document.getElementById("dsTotal"),n=document.getElementById("dsNet"),pr=document.getElementById("dsProfit"),d=document.getElementById("dsDue");
  const gross=activePeriodSales.reduce((a,s)=>a+(Number(s.amount)||0),0);
  const fees=activePeriodSales.reduce((a,s)=>a+(Number(s.fee)||0),0);
  const costs=activePeriodSales.reduce((a,s)=>a+directSaleTotalCost(s),0);
  if(c)c.textContent=activePeriodSales.length;if(t)t.textContent=dsMoney(gross);if(n)n.textContent=dsMoney(Math.max(0,gross-fees));if(pr)pr.textContent=dsMoney(Math.max(0,gross-fees-costs));if(d)d.textContent=dsMoney(visibleSales.reduce((a,s)=>a+dsBalance(s),0));
- const tb=document.getElementById("dsTable");if(tb)tb.innerHTML=visibleSales.map(s=>'<tr><td>'+dsEscape(s.client||"—")+'</td><td>'+dsEscape(s.product||"—")+'</td><td>'+(s.deadline||"—")+'</td><td>'+(function(){const q=(db.quotes||[]).find(x=>String(x.id)===String(s.quoteId));const gross=Number(q?.grossPrice??((Number(q?.price)||0)*(Number(q?.qty)||1)));const freight=Number(q?.freight)||0;const val=Number(s.discount)||Math.max(0,gross+freight-Number(q?.finalTotal??q?.totalPrice??s.amount));const pct=Number(s.discountPercent)||Number(q?.discountPercent)||(gross>0?val/gross*100:0);return val>0?dsMoney(val)+(pct>0?' ('+pct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%)':''):'—';})()+'</td><td>'+dsMoney(s.amount)+'</td><td>'+dsMoney(dsReceived(s.id))+'</td><td><b class="'+(dsBalance(s)>0&&s.status!=="Cancelado"?'ds-payment-pending':'')+'">'+dsMoney(dsBalance(s))+'</b>'+(dsBalance(s)>0&&s.status!=="Cancelado"?' <small class="ds-payment-pending-label">Pendente</small>':'')+'</td><td>'+'<select class="status-select" data-id="'+s.id+'" onchange="updateDirectSaleStatus(this.dataset.id,this.value)"><option value="Em aberto"'+((s.status||"Em aberto")==="Em aberto"?" selected":"")+'>Em aberto</option><option value="Em produção"'+(s.status==="Em produção"?" selected":"")+'>Em produção</option><option value="Pronto"'+(s.status==="Pronto"?" selected":"")+'>Pronto</option><option value="Entregue"'+(s.status==="Entregue"?" selected":"")+'>Entregue</option><option value="Cancelado"'+(s.status==="Cancelado"?" selected":"")+'>Cancelado</option></select>'+'</td><td><button class="btn xs outline" onclick="openDirectSalePayment(\''+s.id+'\')">＋ Pagamento</button> <button class="btn xs outline" onclick="openDirectSaleCharge(\''+s.id+'\')">Cobrar WhatsApp</button> <button class="btn xs outline" data-direct-sale-cost-id="'+s.id+'" onclick="toggleDirectSaleCostDetails(this.dataset.directSaleCostId)">Custos</button> <button class="btn xs outline" onclick="editDirectSale(\''+s.id+'\')">Editar</button> <button class="btn xs outline" onclick="printDirectSale(\''+s.id+'\')">Imprimir</button> <button class="btn xs outline" onclick="deleteDirectSale(\''+s.id+'\')">Excluir</button></td></tr>').join("")||'<tr><td colspan="9">Nenhuma venda direta cadastrada.</td></tr>';
+ const tb=document.getElementById("dsTable");if(tb)tb.innerHTML=visibleSales.map(s=>'<tr class="'+(s.status==="Em produção"?"ds-status-production":s.status==="Pronto"?"ds-status-ready":s.status==="Entregue"?"ds-status-delivered":s.status==="Cancelado"?"ds-status-cancelled":"ds-status-open")+'"><td>'+dsEscape(s.client||"—")+'</td><td>'+dsEscape(s.product||"—")+'</td><td>'+(s.deadline||"—")+'</td><td>'+(function(){const q=(db.quotes||[]).find(x=>String(x.id)===String(s.quoteId));const gross=Number(q?.grossPrice??((Number(q?.price)||0)*(Number(q?.qty)||1)));const freight=Number(q?.freight)||0;const val=Number(s.discount)||Math.max(0,gross+freight-Number(q?.finalTotal??q?.totalPrice??s.amount));const pct=Number(s.discountPercent)||Number(q?.discountPercent)||(gross>0?val/gross*100:0);return val>0?dsMoney(val)+(pct>0?' ('+pct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%)':''):'—';})()+'</td><td>'+dsMoney(s.amount)+'</td><td>'+dsMoney(dsReceived(s.id))+'</td><td><b class="'+(dsBalance(s)>0&&s.status!=="Cancelado"?'ds-payment-pending':'')+'">'+dsMoney(dsBalance(s))+'</b>'+(dsBalance(s)>0&&s.status!=="Cancelado"?' <small class="ds-payment-pending-label">Pendente</small>':'')+'</td><td>'+'<select class="status-select ds-status-select '+(s.status==="Em produção"?"ds-status-production":s.status==="Pronto"?"ds-status-ready":s.status==="Entregue"?"ds-status-delivered":s.status==="Cancelado"?"ds-status-cancelled":"ds-status-open")+'" data-id="'+s.id+'" onchange="updateDirectSaleStatus(this.dataset.id,this.value)"><option value="Em aberto"'+((s.status||"Em aberto")==="Em aberto"?" selected":"")+'>Em aberto</option><option value="Em produção"'+(s.status==="Em produção"?" selected":"")+'>Em produção</option><option value="Pronto"'+(s.status==="Pronto"?" selected":"")+'>Pronto</option><option value="Entregue"'+(s.status==="Entregue"?" selected":"")+'>Entregue</option><option value="Cancelado"'+(s.status==="Cancelado"?" selected":"")+'>Cancelado</option></select>'+'</td><td><button class="btn xs outline" onclick="openDirectSalePayment(\''+s.id+'\')">＋ Pagamento</button> <button class="btn xs outline" onclick="openDirectSaleCharge(\''+s.id+'\')">Cobrar WhatsApp</button> <button class="btn xs outline" data-direct-sale-cost-id="'+s.id+'" onclick="toggleDirectSaleCostDetails(this.dataset.directSaleCostId)">Custos</button> <button class="btn xs outline" onclick="editDirectSale(\''+s.id+'\')">Editar</button> <button class="btn xs outline" onclick="printDirectSale(\''+s.id+'\')">Imprimir</button> <button class="btn xs outline" onclick="deleteDirectSale(\''+s.id+'\')">Excluir</button></td></tr>').join("")||'<tr><td colspan="9">Nenhuma venda direta cadastrada.</td></tr>';
  const sel=document.getElementById("dsPaySale");if(sel){const old=sel.value;sel.innerHTML=sales.map(s=>'<option value="'+s.id+'">'+dsEscape(s.client||"Cliente")+' — '+dsEscape(s.product||"Venda")+'</option>').join("");if(old)sel.value=old;}
  const pt=document.getElementById("dsPayments");if(pt)pt.innerHTML=pay.map(p=>{const sale=sales.find(s=>String(s.id)===String(p.saleId));return '<tr><td>'+dsEscape(p.date||"—")+'</td><td>'+dsEscape(sale?.client||"Venda removida")+'</td><td>'+dsMoney(p.amount)+'</td><td>'+dsEscape(p.method||"—")+'</td><td><button class="btn xs outline" onclick="editDirectPayment(\''+p.id+'\')">Editar</button> <button class="btn xs outline" onclick="deleteDirectPayment(\''+p.id+'\')">Excluir</button></td></tr>';}).join("")||'<tr><td colspan="5">Nenhum pagamento registrado.</td></tr>';
 }
@@ -5671,12 +5702,3 @@ if ('serviceWorker' in navigator) {
 </div>
 </body>
 </html>
-/* V128 — gráfico de vendas em azul, com comparação mais limpa */
-#dailySalesPanel{background:linear-gradient(145deg,#ffffff 0%,#f8fbff 100%)!important;border:1px solid #dce8f5!important;box-shadow:0 10px 28px rgba(37,99,235,.055)!important;border-radius:16px!important}
-#dailySalesPanel>.top{border-bottom:1px solid #e7eef7!important}
-#dailySalesPanel #dailySalesChart{min-height:132px!important;align-items:flex-end!important;gap:3px!important;padding:10px 4px 2px!important;scrollbar-color:#bfdbfe transparent}
-#dailySalesPanel #dailySalesChart>div{flex-shrink:0}
-#dailySalesPanel .top>div:last-child{background:#eff6ff!important;border:1px solid #dbeafe!important;border-radius:12px!important}
-#dailySalesTotal{color:#1d4ed8!important}
-#dailySalesPanel>.sub:last-child{color:#7b8da5!important}
-@media(max-width:700px){#dailySalesPanel #dailySalesChart{min-height:122px!important}}
