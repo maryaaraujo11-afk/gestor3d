@@ -570,6 +570,63 @@ table tbody tr.stock-low td:last-child,table tbody tr.stock-empty td:last-child{
  #directSales .formgrid>.field:nth-child(7),
  #directSales .formgrid>.field:nth-child(8){grid-column:1!important}
 }
+</style><style id="direct-sales-workspace-style">
+/* Vendas Diretas — área compacta de lançamento, inspirada em sistemas de pedidos */
+#directSales{--ds-line:#e8dfd8;--ds-soft:#f8f4f0;--ds-ink:#49372e;--ds-accent:#956b55}
+#directSales>.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+#directSales>.top h1{font-size:25px;letter-spacing:-.45px;margin:0 0 3px}
+#directSales>.top .sub{font-size:12px}
+#directSales>.top .actions{display:flex;align-items:center;gap:10px}
+#directSales>.cards{gap:10px!important;margin-bottom:14px!important}
+#directSales>.cards .card{min-height:76px;padding:12px 14px!important;border:1px solid var(--ds-line);box-shadow:0 2px 8px rgba(60,40,25,.035)}
+#directSales>.cards .dash-card-icon{width:34px;height:34px;flex:0 0 34px}
+#directSales>.cards .value{font-size:20px!important}
+#directSales>.panel{padding:16px 18px!important;margin-bottom:14px!important;border:1px solid var(--ds-line);border-radius:12px;box-shadow:0 3px 12px rgba(60,40,25,.035)}
+#directSales #dsFormTitle{display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 13px;padding:0 0 11px;border-bottom:1px solid var(--ds-line);color:var(--ds-ink)}
+#directSales #dsFormTitle:before{content:"";display:block;width:4px;height:18px;border-radius:4px;background:var(--ds-accent)}
+#directSales .formgrid{gap:10px 12px!important}
+#directSales .formgrid>.field{min-width:0}
+#directSales .formgrid label{font-size:11px;font-weight:600;color:#77685f;margin-bottom:4px}
+#directSales input:not([type=checkbox]),#directSales select,#directSales textarea{min-height:36px;border-radius:7px!important;border-color:#ded5ce!important;background:#fff}
+#directSales input:focus,#directSales select:focus,#directSales textarea:focus{border-color:#a9826b!important;box-shadow:0 0 0 3px rgba(149,107,85,.10)!important}
+#directSales .formgrid>.field:nth-child(5){padding:11px 12px 12px;background:var(--ds-soft);border:1px solid var(--ds-line);border-radius:9px}
+#directSales .formgrid>.field:nth-child(5)>.top{margin:0 0 8px!important;padding-bottom:8px;border-bottom:1px solid var(--ds-line)}
+#directSales .formgrid>.field:nth-child(5)>.top label{font-size:12px;color:var(--ds-ink);font-weight:700}
+#directSales .formgrid>.field:nth-child(5)>.top .btn{min-height:30px}
+#directSales .ds-item-row{display:grid!important;grid-template-columns:minmax(260px,1fr) 82px 132px 34px!important;gap:9px!important;align-items:end!important;margin:0 0 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+#directSales .ds-item-row .field label{font-size:10px;margin-bottom:3px}
+#directSales .ds-item-row .field input{min-height:34px}
+#directSales .ds-item-row .btn{height:34px;min-height:34px}
+#directSales #dsAmount{font-weight:700;color:var(--ds-ink);background:#fff!important}
+#directSales .formgrid>.field:nth-child(5)>.field{margin:9px 0 0 auto!important;max-width:230px!important}
+#directSales .formgrid>.field:nth-child(5)>.field label{text-align:right}
+#directSales #dsAmount{text-align:right;font-size:16px}
+#directSales .formgrid>.field:nth-child(6),#directSales .formgrid>.field:nth-child(7){align-self:end}
+#directSales>.panel:first-of-type>.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:13px!important;padding-top:11px;border-top:1px solid var(--ds-line)}
+#directSales>.panel:first-of-type>.actions .btn{min-width:100px;min-height:36px}
+#directSales>.panel:nth-of-type(2) .top{padding-bottom:10px;border-bottom:1px solid var(--ds-line)}
+#directSales>.panel:nth-of-type(2) h2{font-size:15px}
+#directSales .table-wrap{border:1px solid var(--ds-line);border-radius:9px;overflow:auto}
+#directSales table{border-collapse:separate;border-spacing:0;min-width:980px}
+#directSales table thead th{background:#f8f4f0;color:#75665d;font-size:10px;letter-spacing:.25px;padding:10px 9px;white-space:nowrap}
+#directSales table tbody td{padding:10px 9px;border-bottom:1px solid #eee8e3;font-size:11px}
+#directSales table tbody tr:last-child td{border-bottom:0}
+#directSales table tbody tr:hover{background:#fcfaf8}
+#directSales td:last-child{min-width:300px;white-space:nowrap}
+#directSales td:last-child .btn{margin:2px!important;min-height:27px;padding:4px 8px!important}
+@media(max-width:1050px){
+ #directSales>.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #directSales .ds-item-row{grid-template-columns:minmax(180px,1fr) 70px 110px 32px!important}
+}
+@media(max-width:680px){
+ #directSales>.top{align-items:flex-start;flex-direction:column}
+ #directSales>.top .actions{width:100%;justify-content:space-between}
+ #directSales>.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #directSales .ds-item-row{grid-template-columns:minmax(0,1fr) 68px!important}
+ #directSales .ds-item-row .field:first-child{grid-column:1/-1}
+ #directSales .ds-item-row .field:nth-child(3){grid-column:1}
+ #directSales .ds-item-row>button{grid-column:2;grid-row:2}
+}
 </style></head>
 <body>
 <div class="app">
