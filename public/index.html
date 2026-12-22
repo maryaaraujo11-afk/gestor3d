@@ -2270,11 +2270,9 @@ function materialConsumptionForSale(p,r,orderQty){
  const q=Math.max(0,Number(orderQty)||0);
  const mat=(db.materials||[]).find(x=>String(x.id)===String(r?.materialId));
  const rawName=String(r?.name||mat?.name||p?.materials?.find(x=>String(x.materialId)===String(r?.materialId))?.name||"");
- const name=rawName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- // Saquinhos para chaveiros: 1 a cada 25 unidades, arredondando para cima.
- // 1-25 = 1; 26-50 = 2; 51-75 = 3; 76-100 = 4...
- // Importante: esta regra vale somente para o material de saquinhos de chaveiros.
- if(name.includes("saquinho") && name.includes("chaveiro")) return q>0 ? Math.ceil(q/25) : 0;
+ const name=rawName.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ // O consumo segue a ficha técnica: quantidade por unidade × quantidade vendida.
+ // Para embalagens por lote, cadastre na receita a fração correspondente (ex.: 0,04 por peça).
  // Argola para chaveiros: 1 argola para cada unidade de chaveiro.
  if(name.includes("argola") && name.includes("chaveiro")) return q;
  return (Number(r?.qty)||Number(r?.grams)||0)*q;
@@ -5729,7 +5727,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '188';
+const GESTOR_APP_VERSION = '189';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
