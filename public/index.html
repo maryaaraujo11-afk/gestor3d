@@ -5496,7 +5496,7 @@ function renderDirectSaleCostBreakdownItem(item,sale,depth=0){
  const line=(label,value)=>'<div class="sale-cost-line"><span>'+label+'</span><b>'+fmt(value)+'</b></div>';
  const materialHtml=materials.length?'<div class="sale-cost-category"><b>Filamentos e materiais</b>'+materials.map(x=>line(esc(x.name)+' · '+fmtQty(x.used)+' '+esc(x.unit),x.cost)).join("")+line("Subtotal de materiais",materialTotal)+'</div>':'';
  const componentHtml=components.length?'<div class="sale-cost-category"><b>Componentes e outros insumos</b>'+components.map(x=>line(esc(x.name)+' · '+fmtQty(x.used)+' '+esc(x.unit),x.cost)).join("")+line("Subtotal de componentes",componentTotal)+'</div>':'';
- const machineHtml='<div class="sale-cost-category"><b>Custos da máquina</b>'+line('Energia · '+hours.toFixed(2)+' h',energy)+line("Depreciação da impressora",depreciation)+line("Desgaste e manutenção",wear)+line("Subtotal da máquina",machineTotal)+'</div>';
+ const totalMachineHours=hours*qty;const machineTimeLabel=totalMachineHours.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});const machineHtml='<div class="sale-cost-category"><b>Custos da máquina</b>'+line('Tempo total estimado · '+machineTimeLabel+' h',0)+line('Energia',energy)+line("Depreciação da impressora",depreciation)+line("Desgaste e manutenção",wear)+line("Subtotal da máquina",machineTotal)+'</div>';
  return '<div class="sale-cost-product"><b>'+esc(item.product||p.name)+' (Qtd.: '+qty+')</b><div class="sale-cost-breakdown">'+materialHtml+componentHtml+machineHtml+'</div><div class="sale-cost-subtotals"><span>Custo de produção total: <b>'+fmt(materialTotal+componentTotal+machineTotal)+'</b></span><span>Valor do item: <b>'+fmt(item.amount)+'</b></span></div></div>';
 }
 function toggleDirectSaleCostDetails(id){
@@ -5727,7 +5727,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '191';
+const GESTOR_APP_VERSION = '192';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
