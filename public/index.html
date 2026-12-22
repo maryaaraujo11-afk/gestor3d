@@ -5479,13 +5479,13 @@ function directSaleItemCost(item,sale){const qty=Math.max(1,Number(item.qty)||1)
 function directSaleTotalCost(sale){const q=findDirectSaleQuote(sale),pack=Math.max(0,Number(sale.packaging)||Number(q?.calcPack)||0);return directSaleItems(sale).reduce((a,item)=>a+directSaleItemCost(item,sale),0)+pack;}
 function renderDirectSaleCostBreakdownItem(item,sale,depth=0){
  const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- const fmt=v=>dsMoney(Number(v)||0),qty=Math.max(1,Number(item.qty)||1);
+ const fmt=v=>dsMoney(Number(v)||0),fmtQty=v=>Number(v||0).toLocaleString("pt-BR",{maximumFractionDigits:3}),qty=Math.max(1,Number(item.qty)||1);
  const p=(db.products||[]).find(x=>String(x.id)===String(item.productId));
  if(!p)return '<div class="sale-cost-product"><b>'+esc(item.product||"Produto")+' (Qtd.: '+qty+')</b><p class="sale-cost-note">Produto sem vínculo com cadastro: não há ficha técnica para abrir os custos por categoria.</p><div class="sale-cost-subtotals"><span>Custo informado: <b>'+fmt(directSaleItemCost(item,sale))+'</b></span></div></div>';
  if(p.isKit&&depth<5){
   const children=(p.kitItems||[]).map(k=>{const child=(db.products||[]).find(x=>String(x.id)===String(k.productId));const childQty=qty*Math.max(0,Number(k.qty)||0);return child?renderDirectSaleCostBreakdownItem({...k,productId:child.id,product:child.name,qty:childQty},sale,depth+1):"";}).join("");
   const materials=saleRecipeMaterials(p,item),matCost=saleRecipeMaterialCost(p,item,qty);
-  const matRows=materials.map(r=>{const used=materialConsumptionForSale(p,r,qty),unitCost=recipeMaterialUnitCost(r);return '<div class="sale-cost-line"><span>'+esc(r.name||"Material")+' · '+used.toFixed(3)+' '+esc(r.unit||"un.")+'</span><b>'+fmt(used*unitCost)+'</b></div>';}).join("");
+  const matRows=materials.map(r=>{const used=materialConsumptionForSale(p,r,qty),unitCost=recipeMaterialUnitCost(r);return '<div class="sale-cost-line"><span>'+esc(r.name||"Material")+' · '+fmtQty(used)+' '+esc(r.unit||"un.")+'</span><b>'+fmt(used*unitCost)+'</b></div>';}).join("");
   return '<div class="sale-cost-product"><b>'+esc(item.product||p.name)+' (Qtd.: '+qty+')</b><div class="sale-cost-subtotals"><span>Materiais do kit: <b>'+fmt(matCost)+'</b></span><span>Custo total: <b>'+fmt(directSaleItemCost(item,sale))+'</b></span></div>'+(matRows?'<div class="sale-cost-lines">'+matRows+'</div>':"")+(children?'<div class="sale-cost-kit-children"><b>Produtos que compõem o kit</b>'+children+'</div>':"")+'</div>';
  }
  const recipes=saleRecipeMaterials(p,item),materials=recipes.map(r=>{const used=materialConsumptionForSale(p,r,qty),unitCost=recipeMaterialUnitCost(r);return {name:r.name||r.materialName||"Material",unit:r.unit||"un.",used,cost:used*unitCost};});
@@ -5494,8 +5494,8 @@ function renderDirectSaleCostBreakdownItem(item,sale,depth=0){
  const energy=machine.energy*qty,depreciation=machine.depreciation*qty,wear=machine.wear*qty;
  const materialTotal=materials.reduce((a,x)=>a+x.cost,0),componentTotal=components.reduce((a,x)=>a+x.cost,0),machineTotal=energy+depreciation+wear;
  const line=(label,value)=>'<div class="sale-cost-line"><span>'+label+'</span><b>'+fmt(value)+'</b></div>';
- const materialHtml=materials.length?'<div class="sale-cost-category"><b>Filamentos e materiais</b>'+materials.map(x=>line(esc(x.name)+' · '+x.used.toFixed(3)+' '+esc(x.unit),x.cost)).join("")+line("Subtotal de materiais",materialTotal)+'</div>':'';
- const componentHtml=components.length?'<div class="sale-cost-category"><b>Componentes e outros insumos</b>'+components.map(x=>line(esc(x.name)+' · '+x.used.toFixed(2)+' '+esc(x.unit),x.cost)).join("")+line("Subtotal de componentes",componentTotal)+'</div>':'';
+ const materialHtml=materials.length?'<div class="sale-cost-category"><b>Filamentos e materiais</b>'+materials.map(x=>line(esc(x.name)+' · '+x.fmtQty(used)+' '+esc(x.unit),x.cost)).join("")+line("Subtotal de materiais",materialTotal)+'</div>':'';
+ const componentHtml=components.length?'<div class="sale-cost-category"><b>Componentes e outros insumos</b>'+components.map(x=>line(esc(x.name)+' · '+fmtQty(x.used)+' '+esc(x.unit),x.cost)).join("")+line("Subtotal de componentes",componentTotal)+'</div>':'';
  const machineHtml='<div class="sale-cost-category"><b>Custos da máquina</b>'+line('Energia · '+hours.toFixed(2)+' h',energy)+line("Depreciação da impressora",depreciation)+line("Desgaste e manutenção",wear)+line("Subtotal da máquina",machineTotal)+'</div>';
  return '<div class="sale-cost-product"><b>'+esc(item.product||p.name)+' (Qtd.: '+qty+')</b><div class="sale-cost-breakdown">'+materialHtml+componentHtml+machineHtml+'</div><div class="sale-cost-subtotals"><span>Custo de produção total: <b>'+fmt(materialTotal+componentTotal+machineTotal)+'</b></span><span>Valor do item: <b>'+fmt(item.amount)+'</b></span></div></div>';
 }
@@ -5727,7 +5727,7 @@ updateCalcBasisUI(); updateBackupStatus(); setInterval(()=>{
 },15*60*1000);
 </script>
 <script>
-const GESTOR_APP_VERSION = '189';
+const GESTOR_APP_VERSION = '190';
 async function checkGestorVersion(){
   try{
     const r=await fetch('/version.json?_=' + Date.now(), {cache:'no-store'});
